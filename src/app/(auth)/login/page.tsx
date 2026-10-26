@@ -1,0 +1,42 @@
+import type { Metadata } from 'next'
+import Link from 'next/link'
+import { redirect } from 'next/navigation'
+import { getActor } from '@/server/auth/session'
+import { ROLE_HOME } from '@/lib/constants/roles'
+import { LoginForm } from './LoginForm'
+import { DemoPersonas } from './DemoPersonas'
+
+export const metadata: Metadata = { title: 'Sign in' }
+
+export default async function LoginPage() {
+  const actor = await getActor()
+  if (actor) {
+    // Send an already-signed-in user to their own home, not everyone to the command centre.
+    const home = ROLE_HOME.find((entry) => actor.roles.includes(entry.role))?.href ?? '/my'
+    redirect(home)
+  }
+
+  const showDemo = process.env.NODE_ENV !== 'production'
+
+  return (
+    <div className="grid w-full max-w-5xl gap-8 lg:grid-cols-[minmax(0,380px)_1fr]">
+      <div className="panel rise p-7">
+        <h1 className="text-xl font-semibold tracking-tight text-ink-50">Sign in</h1>
+        <p className="mt-1.5 text-[13px] text-ink-400">
+          Access the T-Hub HackOps console.
+        </p>
+        <div className="mt-6">
+          <LoginForm />
+        </div>
+        <p className="mt-6 border-t border-ink-700 pt-5 text-[13px] text-ink-400">
+          New participant?{' '}
+          <Link href="/register" className="text-signal-400 transition-colors hover:text-signal-300">
+            Create an account
+          </Link>
+        </p>
+      </div>
+
+      {showDemo && <DemoPersonas />}
+    </div>
+  )
+}

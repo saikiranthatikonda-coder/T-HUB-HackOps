@@ -1,0 +1,951 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>T-Hub HackOps — Technical &amp; Product Design Review</title>
+<meta name="description" content="Design review of the T-Hub HackOps codebase for the T-Hub Technology team: lifecycle, modules, roles, architecture, data model, integrations, production gaps, security, scalability, MVP scope, roadmap and decisions required.">
+<!--
+  EDITABLE SOURCE for docs/design-review/HackOps-Design-Review.pdf.
+  Plain HTML + CSS, no build step and no external assets. Edit the text below, then
+  regenerate the PDF with headless Edge or Chrome:
+
+    msedge --headless --no-pdf-header-footer --print-to-pdf="HackOps-Design-Review.pdf" HackOps-Design-Review.html
+
+  The file also opens in Microsoft Word (File > Open) if a .docx is preferred; the
+  diagrams are inline SVG and survive that conversion as images only in recent Word.
+-->
+<style>
+  :root {
+    --ink: #14213d;
+    --ink-2: #33415c;
+    --muted: #5c677d;
+    --line: #d9dee8;
+    --soft: #f4f6fa;
+    --accent: #3b4fd8;
+    --accent-soft: #eceffd;
+    --ok: #1d7a4f;
+    --ok-soft: #e6f4ec;
+    --warn: #9a5b00;
+    --warn-soft: #fdf3e1;
+    --bad: #b42318;
+    --bad-soft: #fdecea;
+    --info: #1e5aa8;
+    --info-soft: #e8f0fb;
+  }
+
+  @page {
+    size: A4;
+    margin: 18mm 16mm 20mm 16mm;
+    @bottom-left { content: "T-Hub HackOps — Design Review · v1.0 · For internal review"; font: 7.5pt "Segoe UI", Arial, sans-serif; color: #5c677d; }
+    @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 7.5pt "Segoe UI", Arial, sans-serif; color: #5c677d; }
+  }
+  @page :first {
+    @bottom-left { content: none; }
+    @bottom-right { content: none; }
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    font-size: 9.3pt;
+    line-height: 1.48;
+    color: var(--ink-2);
+    background: #fff;
+  }
+  @media screen {
+    body { background: #e9ecf2; padding: 24px 0; }
+    .page-wrap { max-width: 210mm; margin: 0 auto; background: #fff; padding: 18mm 16mm; box-shadow: 0 2px 16px rgba(20,33,61,.12); }
+  }
+
+  h1, h2, h3, h4 { color: var(--ink); line-height: 1.25; margin: 0; }
+  h2 {
+    font-size: 15pt; font-weight: 650; letter-spacing: -0.01em;
+    margin: 0 0 3mm; padding-top: 1mm;
+  }
+  h2 .num { color: var(--accent); margin-right: 2.5mm; font-variant-numeric: tabular-nums; }
+  h3 { font-size: 11pt; font-weight: 650; margin: 5mm 0 2mm; }
+  h4 { font-size: 9.8pt; font-weight: 650; margin: 3.5mm 0 1.5mm; }
+  p { margin: 0 0 2.4mm; }
+  ul, ol { margin: 0 0 2.6mm; padding-left: 5mm; }
+  li { margin: 0 0 1mm; }
+  strong { color: var(--ink); font-weight: 650; }
+  code, .mono { font-family: Consolas, "Cascadia Mono", "Courier New", monospace; font-size: 8.6pt; color: var(--ink); }
+  code { background: var(--soft); padding: 0 1mm; border-radius: 2px; }
+  a { color: var(--accent); text-decoration: none; }
+
+  /* Sections flow continuously so a section that runs a few lines over does not leave a
+     near-empty page behind it. Hard breaks only where a reader expects a new page. */
+  section { margin-top: 9mm; border-top: 0.8px solid var(--line); padding-top: 4mm; }
+  section.newpage { page-break-before: always; break-before: page; margin-top: 0; border-top: none; padding-top: 0; }
+  h2, h3, h4 { break-after: avoid; page-break-after: avoid; }
+  h2 + .lede, h3 + p, h3 + table, h4 + .chain { break-before: avoid; }
+  .lede { font-size: 10.4pt; color: var(--ink-2); margin-bottom: 4mm; }
+
+  table { width: 100%; border-collapse: collapse; margin: 1.5mm 0 4mm; font-size: 8.3pt; line-height: 1.38; }
+  thead { display: table-header-group; }
+  tr { page-break-inside: avoid; break-inside: avoid; }
+  th { text-align: left; font-weight: 650; color: var(--ink); background: var(--soft); border-bottom: 1.2px solid #b9c1d3; padding: 1.6mm 2mm; vertical-align: bottom; }
+  td { border-bottom: 0.6px solid var(--line); padding: 1.5mm 2mm; vertical-align: top; }
+  td.c, th.c { text-align: center; }
+  td.r, th.r { text-align: right; font-variant-numeric: tabular-nums; }
+  td.nowrap { white-space: nowrap; }
+  table.compact td, table.compact th { padding: 1.1mm 1.6mm; }
+
+  .pill { display: inline-block; font-size: 7.4pt; font-weight: 650; letter-spacing: .02em; padding: 0.3mm 1.8mm; border-radius: 8px; white-space: nowrap; }
+  .p-ok { background: var(--ok-soft); color: var(--ok); }
+  .p-part { background: var(--warn-soft); color: var(--warn); }
+  .p-stub { background: var(--bad-soft); color: var(--bad); }
+  .p-no { background: #eef0f4; color: #4a5468; }
+  .p-hi { background: var(--bad-soft); color: var(--bad); }
+  .p-med { background: var(--warn-soft); color: var(--warn); }
+  .p-lo { background: var(--info-soft); color: var(--info); }
+
+  .callout { border-left: 3px solid var(--accent); background: var(--accent-soft); padding: 2.6mm 3.4mm; margin: 2mm 0 4mm; border-radius: 0 3px 3px 0; break-inside: avoid; }
+  .callout.warn { border-color: #d08a12; background: var(--warn-soft); }
+  .callout.bad { border-color: var(--bad); background: var(--bad-soft); }
+  .callout.split { break-inside: auto; }
+  .callout p:last-child, .callout ul:last-child { margin-bottom: 0; }
+  .callout .t { font-weight: 650; color: var(--ink); margin-bottom: 1mm; display: block; }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 3mm; }
+  .card { border: 0.8px solid var(--line); border-radius: 4px; padding: 2.6mm 3mm; break-inside: avoid; }
+  .card h4 { margin-top: 0; }
+  .kpi { border: 0.8px solid var(--line); border-radius: 4px; padding: 2.4mm 3mm; }
+  .kpi .v { font-size: 15pt; font-weight: 650; color: var(--ink); font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .kpi .l { font-size: 7.6pt; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-top: .6mm; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; margin: 2mm 0 4mm; }
+
+  .chain { display: flex; flex-wrap: wrap; align-items: center; gap: 1.2mm; margin: 1mm 0 2.6mm; }
+  .chain span.s { font-size: 7.6pt; font-family: Consolas, monospace; background: var(--soft); border: 0.6px solid var(--line); border-radius: 3px; padding: 0.4mm 1.6mm; color: var(--ink); }
+  .chain span.a { color: #8a93a8; font-size: 8pt; }
+
+  figure { margin: 2mm 0 4mm; break-inside: avoid; }
+  figcaption { font-size: 8pt; color: var(--muted); margin-top: 1.4mm; }
+  svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: "Segoe UI", Arial, sans-serif; }
+
+  .avoid { break-inside: avoid; }
+  .small { font-size: 8.4pt; }
+  .muted { color: var(--muted); }
+
+  /* cover */
+  .cover { height: 255mm; display: flex; flex-direction: column; }
+  .cover .band { height: 3mm; background: linear-gradient(90deg, #3b4fd8, #6a3bd8 55%, #f26b2b); border-radius: 2px; }
+  .cover .eyebrow { margin-top: 30mm; font-size: 9pt; font-weight: 650; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); }
+  .cover h1 { font-size: 30pt; font-weight: 650; letter-spacing: -0.02em; margin-top: 4mm; line-height: 1.08; }
+  .cover .sub { font-size: 13pt; color: var(--ink-2); margin-top: 4mm; max-width: 150mm; }
+  .cover .meta { margin-top: auto; border-top: 0.8px solid var(--line); padding-top: 5mm; }
+  .cover .meta table { font-size: 9pt; width: auto; }
+  .cover .meta td { border: none; padding: 0.8mm 8mm 0.8mm 0; }
+  .cover .meta td:first-child { color: var(--muted); }
+
+  .toc { columns: 2; column-gap: 10mm; font-size: 9.4pt; }
+  .toc div { display: flex; gap: 2mm; padding: 1mm 0; border-bottom: 0.5px dotted var(--line); break-inside: avoid; }
+  .toc .n { color: var(--accent); width: 7mm; font-variant-numeric: tabular-nums; font-weight: 650; }
+</style>
+</head>
+<body>
+<div class="page-wrap">
+
+<!-- ═══════════════════════════════════ COVER ═══════════════════════════════════ -->
+<div class="cover">
+  <div class="band"></div>
+  <div class="eyebrow">Technical &amp; Product Design Review</div>
+  <h1>T-Hub HackOps</h1>
+  <div class="sub">A review of the current codebase, its readiness for production use, and the decisions the T-Hub Technology team needs to take before it runs a live program.</div>
+
+  <div class="kpis" style="margin-top:18mm">
+    <div class="kpi"><div class="v">42.6k</div><div class="l">Lines of TypeScript</div></div>
+    <div class="kpi"><div class="v">57</div><div class="l">Data models</div></div>
+    <div class="kpi"><div class="v">74</div><div class="l">Screens</div></div>
+    <div class="kpi"><div class="v">173</div><div class="l">Automated tests</div></div>
+  </div>
+
+  <div class="meta">
+    <table>
+      <tr><td>Prepared for</td><td><strong>T-Hub Technology team</strong></td></tr>
+      <tr><td>Prepared by</td><td>Saikiran Thatikonda, Corporate Innovation</td></tr>
+      <tr><td>Version</td><td>1.0 — for review</td></tr>
+      <tr><td>Date</td><td>6 October 2026</td></tr>
+      <tr><td>Basis</td><td>Source tree at <code>thub-hackops</code> as of 6 Oct 2026. Not under version control — see §14.</td></tr>
+      <tr><td>Classification</td><td>Internal. Contains no personal data; all people in the demo dataset are synthetic.</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════ CONTENTS ═══════════════════════════════════ -->
+<section class="newpage">
+  <h2>Contents</h2>
+  <div class="toc">
+    <div><span class="n">1</span>Executive summary</div>
+    <div><span class="n">2</span>Product vision and principles</div>
+    <div><span class="n">3</span>End-to-end hackathon lifecycle</div>
+    <div><span class="n">4</span>Key modules</div>
+    <div><span class="n">5</span>User roles and access model</div>
+    <div><span class="n">6</span>Core flow: participant to pilot</div>
+    <div><span class="n">7</span>Solution and artifact types</div>
+    <div><span class="n">8</span>Current architecture</div>
+    <div><span class="n">9</span>Database</div>
+    <div><span class="n">10</span>Integrations</div>
+    <div><span class="n">11</span>Prototype vs production</div>
+    <div><span class="n">12</span>Security</div>
+    <div><span class="n">13</span>Scalability and reliability</div>
+    <div><span class="n">14</span>Documentation and code drift</div>
+    <div><span class="n">15</span>MVP scope</div>
+    <div><span class="n">16</span>Implementation roadmap</div>
+    <div><span class="n">17</span>Decisions required from T-Hub Tech</div>
+    <div><span class="n">A</span>Appendix — routes, models, tests, configuration</div>
+  </div>
+
+  <h3>How to read this document</h3>
+  <p>This is a review of what the code does today, written for the people who would have to run, secure and extend it. Every claim about current behaviour was checked against the source, the schema or a test run on 6 October 2026. Where the project's own documentation says something different from the code, the code is treated as the truth and the difference is listed in §14.</p>
+  <p>Status labels used throughout:</p>
+  <table class="compact" style="width:auto">
+    <tr><td><span class="pill p-ok">Implemented</span></td><td>Works end to end in the prototype and is covered by tests or verified by hand.</td></tr>
+    <tr><td><span class="pill p-part">Partial</span></td><td>Works, but narrower than a production requirement, or depends on configuration not yet in place.</td></tr>
+    <tr><td><span class="pill p-stub">Stub</span></td><td>An interface or adapter exists, but the implementation throws, returns mock data, or is absent.</td></tr>
+    <tr><td><span class="pill p-no">Not started</span></td><td>No code exists.</td></tr>
+  </table>
+  <p>Severity labels in §12 and §13: <span class="pill p-hi">High</span> must be fixed before any public exposure, <span class="pill p-med">Medium</span> before a production program, <span class="pill p-lo">Low</span> on the roadmap.</p>
+</section>
+
+<!-- ═══════════════════════════════════ 1 ═══════════════════════════════════ -->
+<section class="newpage">
+  <h2><span class="num">1</span>Executive summary</h2>
+  <p class="lede">HackOps is a working, well-structured prototype of a single system of record for corporate hackathons, covering the full lifecycle from a business unit's raw problem to a funded pilot. It has only ever run on one laptop, and several production foundations are stubbed or absent.</p>
+
+  <h3>What exists</h3>
+  <ul>
+    <li><strong>Broad, real functional coverage:</strong> problem intake, programs and challenges, a white-label microsite, applications and screening, teams, a solution workspace with 48 artifact types, immutable submission locking, multi-round weighted jury evaluation with conflict exclusion and fairness flags, winners, pilots, live-event operations, email, analytics and closure reporting.</li>
+    <li><strong>Disciplined engineering for a prototype:</strong> a modular monolith (Next.js 15, React 19, TypeScript, Prisma). Every mutation checks permission <em>and</em> scope server-side, inputs are validated with Zod, and the audit log is append-only. The schema is portable to PostgreSQL, and 173 automated tests pass, including security-boundary tests.</li>
+    <li><strong>Added this week:</strong> super-admin creation of admin accounts; manual add/edit across programs, intakes, challenges, applications, participants and teams; a CSV/XLSX application importer with preview.</li>
+  </ul>
+
+  <h3>What blocks production</h3>
+  <table>
+    <thead><tr><th style="width:34%">Gap</th><th>Why it matters</th><th class="c" style="width:14%">Severity</th></tr></thead>
+    <tr><td>No hosting, no CI/CD, no version control</td><td>The application exists only on one machine. There is no repository, no review trail and no reproducible deploy.</td><td class="c"><span class="pill p-hi">High</span></td></tr>
+    <tr><td>SQLite with <code>db push</code>; no migrations</td><td>Single-writer database file; schema changes cannot be applied safely to live data.</td><td class="c"><span class="pill p-hi">High</span></td></tr>
+    <tr><td>Object storage adapter for S3 throws "not implemented"</td><td>Uploads only work on local disk, which does not survive a redeploy or scale past one instance.</td><td class="c"><span class="pill p-hi">High</span></td></tr>
+    <tr><td>No sign-in rate limiting; no password reset; no SSO or MFA</td><td>Brute-force exposure on a public URL; users locked out have no self-service path.</td><td class="c"><span class="pill p-hi">High</span></td></tr>
+    <tr><td>No background job runner</td><td>Bulk email, bulk AI screening and sheet imports run inside a single web request.</td><td class="c"><span class="pill p-med">Medium</span></td></tr>
+    <tr><td>No observability</td><td>Errors go to <code>console.error</code> only. No error tracking, metrics or uptime alerting.</td><td class="c"><span class="pill p-med">Medium</span></td></tr>
+    <tr><td>No data-protection posture</td><td>Applicant PII with no retention policy, consent record or deletion path under the DPDP Act 2023.</td><td class="c"><span class="pill p-med">Medium</span></td></tr>
+  </table>
+
+  <h3>Recommendation</h3>
+  <div class="callout split">
+    <p><strong>Adopt HackOps as the platform of record, and fund a short production-foundation phase before it carries a live public program.</strong> The domain model and authorisation design — the hard parts — are sound. What is missing is conventional infrastructure: repository, managed Postgres, object storage, identity hardening, background jobs and monitoring. None of it requires redesign.</p>
+    <p>For the TGGENCO hackathon (applications 16 Oct, event 20–21 Nov 2026), run a <strong>constrained pilot</strong>: HackOps hosts the microsite, applications, screening, teams, submissions and jury scoring on managed hosting with Postgres; bulk email goes through an established provider; the vendor-page fallback stays ready until the 13 October gate (§15).</p>
+    <p><strong>Decisions needed now.</strong> Seventeen decisions are listed in §17. Five gate the TGGENCO pilot and are needed by <strong>13 October 2026</strong>: hosting (D1), database (D2), code ownership (D3), sending domain and email provider (D5), and event on-call (D11).</p>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════ 2 ═══════════════════════════════════ -->
+<section>
+  <h2><span class="num">2</span>Product vision and principles</h2>
+  <p class="lede">T-Hub runs corporate hackathons today across Zoho Forms, spreadsheets, Drive, email, WhatsApp and standalone scorecards. After the event the solutions, their code, their evaluations and their commercial potential are scattered and unqueryable. HackOps replaces that toolchain with one system of record.</p>
+
+  <h3>Product thesis</h3>
+  <p>The primary object of the platform is not the event; it is the <strong>Solution</strong>. A hackathon is a mechanism for producing solutions, and HackOps holds the solution and everything attached to it for its whole life, from application through evaluation to pilot and deployment. Its tagline states the boundaries: <em>Build anywhere. Submit everything. Evaluate in one place.</em></p>
+
+  <div class="grid3">
+    <div class="card"><h4>Build anywhere</h4><p class="small">HackOps is not an IDE, a cloud or a design tool. Teams build on their own laptops, GitHub, AWS, Figma, Hugging Face or a lab bench. The platform holds identity, access, artifacts, deadline, lock, evaluation and outcome — never the runtime.</p></div>
+    <div class="card"><h4>Submit everything</h4><p class="small">A solution may be a web app, a fine-tuned model, a PCB with a bill of materials, a Figma prototype or a financial model. The artifact engine asks each kind for the right evidence and renders it for the jury.</p></div>
+    <div class="card"><h4>Evaluate in one place</h4><p class="small">A juror watches the demo, reads the deck, opens the repository at the locked commit, and scores against weighted criteria without opening a second tab.</p></div>
+  </div>
+
+  <h3>Non-negotiable rules encoded in the code</h3>
+  <table>
+    <thead><tr><th style="width:30%">Rule</th><th>How it is enforced</th></tr></thead>
+    <tr><td>Duration is data, not code</td><td>A program is <code>startAt</code> → <code>endAt</code>. 24-hour sprints and six-month programs are the same entity; nothing assumes a length.</td></tr>
+    <tr><td>A locked submission is immutable</td><td>Locking snapshots the artifact manifest and pins the repository commit SHA. Reopening needs <code>submission:reopen</code> and a written reason, and is audited.</td></tr>
+    <tr><td>AI is advisory only</td><td>AI never writes a score, picks a winner or changes an application status. Outputs are stored with provider, model and prompt version.</td></tr>
+    <tr><td>Jury isolation</td><td>A juror cannot read another juror's scores before results lock. A declared conflict hard-excludes the juror from scoring and aggregation.</td></tr>
+    <tr><td>Corporate isolation</td><td>A corporate user reaches only their own organisation's programs, including by direct URL. Checked in the guard, not the UI.</td></tr>
+    <tr><td>A problem statement is never rewritten in place</td><td>The business unit's text is write-once; curation writes beside it. Approval requires a curated statement; rejection requires a reason.</td></tr>
+    <tr><td>Sandbox data is always labelled</td><td>Every sandbox payload carries a <code>_sandbox</code> block and an <code>X-Sandbox-Synthetic</code> header.</td></tr>
+    <tr><td>Challenge identity is stable</td><td>Applications reference a challenge's code and id, never its label. This fixes a real defect in the FEG export, where a mid-campaign label edit split 286 applications in two.</td></tr>
+  </table>
+
+  <h3>Explicit non-goals</h3>
+  <p>Not an IDE or code-execution environment; not a cloud provider or a GitHub replacement; not a video host (it embeds rather than transcodes); not a general CRM; not a data platform for a client's real operational data.</p>
+</section>
+
+<!-- ═══════════════════════════════════ 3 ═══════════════════════════════════ -->
+<section>
+  <h2><span class="num">3</span>End-to-end hackathon lifecycle</h2>
+  <p class="lede">The platform models eleven stages. Each one has an owning module, a primary actor and a record it produces, so the output of every stage is the input to the next.</p>
+
+  <figure>
+    <svg viewBox="0 0 760 214" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Lifecycle from origination to reporting">
+      <defs>
+        <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a93a8"/></marker>
+      </defs>
+      <g font-size="10.5">
+        <!-- row 1 -->
+        <g>
+          <rect x="4" y="16" width="118" height="58" rx="5" fill="#eceffd" stroke="#3b4fd8" stroke-width="1"/>
+          <text x="63" y="38" text-anchor="middle" font-weight="650" fill="#14213d">1 Originate</text>
+          <text x="63" y="54" text-anchor="middle" fill="#33415c" font-size="9">Problem intake</text>
+          <text x="63" y="66" text-anchor="middle" fill="#5c677d" font-size="8.5">ProblemIntake</text>
+        </g>
+        <line x1="122" y1="45" x2="148" y2="45" stroke="#8a93a8" stroke-width="1.2" marker-end="url(#ah)"/>
+        <g>
+          <rect x="150" y="16" width="118" height="58" rx="5" fill="#fff" stroke="#b9c1d3"/>
+          <text x="209" y="38" text-anchor="middle" font-weight="650" fill="#14213d">2 Set up</text>
+          <text x="209" y="54" text-anchor="middle" fill="#33415c" font-size="9">Program, challenges</text>
+          <text x="209" y="66" text-anchor="middle" fill="#5c677d" font-size="8.5">Program · Challenge</text>
+        </g>
+        <line x1="268" y1="45" x2="294" y2="45" stroke="#8a93a8" stroke-width="1.2" marker-end="url(#ah)"/>
+        <g>
+          <rect x="296" y="16" width="118" height="58" rx="5" fill="#fff" stroke="#b9c1d3"/>
+          <text x="355" y="38" text-anchor="middle" font-weight="650" fill="#14213d">3 Attract</text>
+          <text x="355" y="54" text-anchor="middle" fill="#33415c" font-size="9">Microsite, form</text>
+          <text x="355" y="66" text-anchor="middle" fill="#5c677d" font-size="8.5">FormField · ProgramView</text>
+        </g>
+        <line x1="414" y1="45" x2="440" y2="45" stroke="#8a93a8" stroke-width="1.2" marker-end="url(#ah)"/>
+        <g>
+          <rect x="442" y="16" width="118" height="58" rx="5" fill="#fff" stroke="#b9c1d3"/>
+          <text x="501" y="38" text-anchor="middle" font-weight="650" fill="#14213d">4 Screen &amp; select</text>
+          <text x="501" y="54" text-anchor="middle" fill="#33415c" font-size="9">Applications</text>
+          <text x="501" y="66" text-anchor="middle" fill="#5c677d" font-size="8.5">Application</text>
+        </g>
+        <line x1="560" y1="45" x2="586" y2="45" stroke="#8a93a8" stroke-width="1.2" marker-end="url(#ah)"/>
+        <g>
+          <rect x="588" y="16" width="118" height="58" rx="5" fill="#fff" stroke="#b9c1d3"/>
+          <text x="647" y="38" text-anchor="middle" font-weight="650" fill="#14213d">5 Form teams</text>
+          <text x="647" y="54" text-anchor="middle" fill="#33415c" font-size="9">Invite, join, mentors</text>
+          <text x="647" y="66" text-anchor="middle" fill="#5c677d" font-size="8.5">Team · TeamMember</text>
+        </g>
+        <!-- turn -->
+        <path d="M706,45 L736,45 L736,140 L716,140" fill="none" stroke="#8a93a8" stroke-width="1.2" marker-end="url(#ah)"/>
+        <!-- row 2, right to left -->
+        <g>
+          <rect x="596" y="111" width="118" height="58" rx="5" fill="#eceffd" stroke="#3b4fd8"/>
+          <text x="655" y="133" text-anchor="middle" font-weight="650" fill="#14213d">6 Build</text>
+          <text x="655" y="149" text-anchor="middle" fill="#33415c" font-size="9">Anywhere; sandbox opt.</text>
+          <text x="655" y="161" text-anchor="middle" fill="#5c677d" font-size="8.5">Solution · SandboxKey</text>
+        </g>
+        <line x1="596" y1="140" x2="570" y2="140" stroke="#8a93a8" stroke-width="1.2" marker-end="url(#ah)"/>
+        <g>
+          <rect x="450" y="111" width="118" height="58" rx="5" fill="#eceffd" stroke="#3b4fd8"/>
+          <text x="509" y="133" text-anchor="middle" font-weight="650" fill="#14213d">7 Submit &amp; lock</text>
+          <text x="509" y="149" text-anchor="middle" fill="#33415c" font-size="9">Artifacts, check, lock</text>
+          <text x="509" y="161" text-anchor="middle" fill="#5c677d" font-size="8.5">Artifact · Submission</text>
+        </g>
+        <line x1="450" y1="140" x2="424" y2="140" stroke="#8a93a8" stroke-width="1.2" marker-end="url(#ah)"/>
+        <g>
+          <rect x="304" y="111" width="118" height="58" rx="5" fill="#eceffd" stroke="#3b4fd8"/>
+          <text x="363" y="133" text-anchor="middle" font-weight="650" fill="#14213d">8 Evaluate</text>
+          <text x="363" y="149" text-anchor="middle" fill="#33415c" font-size="9">Rounds, jury, flags</text>
+          <text x="363" y="161" text-anchor="middle" fill="#5c677d" font-size="8.5">Evaluation · Score</text>
+        </g>
+        <line x1="304" y1="140" x2="278" y2="140" stroke="#8a93a8" stroke-width="1.2" marker-end="url(#ah)"/>
+        <g>
+          <rect x="158" y="111" width="118" height="58" rx="5" fill="#fff" stroke="#b9c1d3"/>
+          <text x="217" y="133" text-anchor="middle" font-weight="650" fill="#14213d">9 Award</text>
+          <text x="217" y="149" text-anchor="middle" fill="#33415c" font-size="9">Lock results, prizes</text>
+          <text x="217" y="161" text-anchor="middle" fill="#5c677d" font-size="8.5">Award · Prize</text>
+        </g>
+        <line x1="158" y1="140" x2="132" y2="140" stroke="#8a93a8" stroke-width="1.2" marker-end="url(#ah)"/>
+        <g>
+          <rect x="12" y="111" width="118" height="58" rx="5" fill="#fff" stroke="#b9c1d3"/>
+          <text x="71" y="133" text-anchor="middle" font-weight="650" fill="#14213d">10 Pilot</text>
+          <text x="71" y="149" text-anchor="middle" fill="#33415c" font-size="9">Outcome tracking</text>
+          <text x="71" y="161" text-anchor="middle" fill="#5c677d" font-size="8.5">Pilot · PilotMilestone</text>
+        </g>
+        <!-- 11 spans the bottom -->
+        <rect x="12" y="184" width="702" height="26" rx="5" fill="#f4f6fa" stroke="#d9dee8"/>
+        <text x="363" y="201" text-anchor="middle" fill="#33415c" font-size="9.5"><tspan font-weight="650" fill="#14213d">11 Report &amp; retain</tspan> — analytics, closure report, solution repository, audit log, email delivery log (spans every stage)</text>
+      </g>
+    </svg>
+    <figcaption>Figure 1 — The lifecycle as modelled. Shaded stages are the ones the participant experiences most directly; the bottom band records evidence from every stage.</figcaption>
+  </figure>
+
+  <table>
+    <thead><tr><th style="width:15%">Stage</th><th style="width:21%">Module (route)</th><th style="width:18%">Primary actor</th><th>Record produced and key rule</th><th class="c" style="width:11%">Status</th></tr></thead>
+    <tr><td>1 Originate</td><td>Problem Intake <code>/intake</code></td><td>Corporate business unit; T-Hub curator</td><td><code>ProblemIntake</code> with write-once raw text, curated text beside it, a state machine, and conversion to a challenge.</td><td class="c"><span class="pill p-ok">Implemented</span></td></tr>
+    <tr><td>2 Set up</td><td>Programs, Challenges</td><td>Program manager</td><td>Program from one of 10 types or a template; challenges with stable codes; rounds and criteria scaffolded from the template.</td><td class="c"><span class="pill p-ok">Implemented</span></td></tr>
+    <tr><td>3 Attract</td><td>Microsite <code>/p/[slug]</code>; form builder</td><td>Public applicant</td><td>White-label microsite; dynamic form with conditional fields; view counting by source.</td><td class="c"><span class="pill p-ok">Implemented</span></td></tr>
+    <tr><td>4 Screen &amp; select</td><td>Applications</td><td>Program staff</td><td>10-state application machine with legal transitions; bulk moves; advisory AI fit score; CSV export; sheet import.</td><td class="c"><span class="pill p-ok">Implemented</span></td></tr>
+    <tr><td>5 Form teams</td><td>Teams, My Workspace, Mentors</td><td>Confirmed participant; staff</td><td>Only confirmed applicants form teams; one team per person per program; email invitations; mentor matching and sessions.</td><td class="c"><span class="pill p-ok">Implemented</span></td></tr>
+    <tr><td>6 Build</td><td>Solution workspace; Sandbox</td><td>Team</td><td>Build mode own-environment / platform-sandbox / either; per-team metered sandbox keys; resources gated by sensitivity.</td><td class="c"><span class="pill p-ok">Implemented</span></td></tr>
+    <tr><td>7 Submit &amp; lock</td><td>Solutions, Submissions</td><td>Team lead</td><td>48 artifact types; submission check with 11 issue codes; lock snapshots manifest and commit SHA.</td><td class="c"><span class="pill p-part">Partial</span></td></tr>
+    <tr><td>8 Evaluate</td><td>Jury Queue, Evaluations</td><td>Jurors; jury chair</td><td>Multi-round weighted criteria; raw scores; conflict exclusion; anomaly flags; AI copilot labelled advisory.</td><td class="c"><span class="pill p-ok">Implemented</span></td></tr>
+    <tr><td>9 Award</td><td>Winners</td><td>Jury chair; finance</td><td>Result lock refuses while evaluations are outstanding; awards created on lock; prizes recorded.</td><td class="c"><span class="pill p-ok">Implemented</span></td></tr>
+    <tr><td>10 Pilot</td><td>Pilots</td><td>Corporate owner; T-Hub owner</td><td>8-state pilot machine with milestones, budget and KPIs.</td><td class="c"><span class="pill p-ok">Implemented</span></td></tr>
+    <tr><td>11 Report</td><td>Reports, Analytics, Repository</td><td>Leadership; program staff</td><td>Funnel, demographics, evaluation and fairness analysis, NPS, closure report; CSV and browser print to PDF.</td><td class="c"><span class="pill p-part">Partial</span></td></tr>
+  </table>
+  <p class="small muted">Stage 7 is Partial because repository verification depends on a GitHub token and uploads depend on local disk (§10). Stage 11 is Partial because PDF output is browser print rather than server-rendered.</p>
+
+  <h3 class="avoid">Cross-cutting: live event operations</h3>
+  <p>During stages 6–7 the Event Ops module runs the venue: QR and manual check-in, an operations asset board (food, beds, Wi-Fi, equipment), a helpdesk with tickets and comments, and announcements. Its status is <span class="pill p-ok">Implemented</span>.</p>
+</section>
+
+<!-- ═══════════════════════════════════ 4 ═══════════════════════════════════ -->
+<section>
+  <h2><span class="num">4</span>Key modules</h2>
+  <p class="lede">Modules map one-to-one to server domains under <code>src/server/&lt;domain&gt;/</code>, where all business rules and authorisation live. Screens under <code>src/app/</code> call those domains and never reach into the database directly for mutations.</p>
+
+  <table>
+    <thead><tr><th style="width:17%">Area</th><th style="width:24%">Screens</th><th style="width:16%">Server domain</th><th>What it does</th><th class="c" style="width:11%">Status</th></tr></thead>
+    <tr><td>Origination</td><td>Problem Intake</td><td><code>intake</code></td><td>Raw problem filing, curation, scoring, state machine, conversion to challenge.</td><td class="c"><span class="pill p-ok">Impl.</span></td></tr>
+    <tr><td>Programs</td><td>Programs, program tabs, Settings, Templates</td><td><code>programs</code></td><td>Create from template, edit every field, lifecycle status, challenges with stable codes.</td><td class="c"><span class="pill p-ok">Impl.</span></td></tr>
+    <tr><td>Public surface</td><td>Landing, <code>/p/[slug]</code>, Microsite editor, Enquiries</td><td><code>microsite</code>, <code>leads</code></td><td>White-label microsite, section editor, FAQ, partners, testimonials, enquiry capture with honeypot.</td><td class="c"><span class="pill p-ok">Impl.</span></td></tr>
+    <tr><td>Applications</td><td>Applications, Import, Add / Edit</td><td><code>applications</code></td><td>Screening board, transitions, bulk moves, AI screening, manual add/edit, CSV/XLSX import.</td><td class="c"><span class="pill p-ok">Impl.</span></td></tr>
+    <tr><td>People</td><td>Participants, Teams, Mentors, Jury, Users &amp; Roles</td><td><code>teams</code>, <code>mentors</code>, <code>jury</code>, <code>users</code></td><td>Profiles, team formation and staff team management, mentor assignment and sessions, jury invitations with conflict declaration, account and role administration.</td><td class="c"><span class="pill p-ok">Impl.</span></td></tr>
+    <tr><td>Workspace</td><td>My Workspace, Solutions, Submissions</td><td><code>solutions</code>, <code>submissions</code></td><td>Solution narrative, artifacts, repository link, submission check, lock and reopen.</td><td class="c"><span class="pill p-part">Partial</span></td></tr>
+    <tr><td>Sandbox</td><td>Sandbox catalogue, Try-it console</td><td><code>sandbox</code></td><td>API/dataset catalogue, deterministic simulators, scoped team keys, metering, DB-backed rate limit.</td><td class="c"><span class="pill p-ok">Impl.</span></td></tr>
+    <tr><td>Resources</td><td>Resources</td><td>(programs)</td><td>Resource centre gated by access level and sensitivity; file route re-checks every download.</td><td class="c"><span class="pill p-ok">Impl.</span></td></tr>
+    <tr><td>Evaluation</td><td>Jury Queue, Review, Evaluations</td><td><code>evaluations</code></td><td>Rounds, weighted criteria, scoring, conflict exclusion, anomaly detection, result locking.</td><td class="c"><span class="pill p-ok">Impl.</span></td></tr>
+    <tr><td>Live operations</td><td>Event Ops, Helpdesk, Notifications</td><td><code>events</code></td><td>Check-in, venue assets, tickets, announcements.</td><td class="c"><span class="pill p-ok">Impl.</span></td></tr>
+    <tr><td>Communications</td><td>Communications, Integrations</td><td><code>email</code></td><td>12 lifecycle templates, audience segments, preview, test send, SMTP delivery, per-recipient delivery log.</td><td class="c"><span class="pill p-part">Partial</span></td></tr>
+    <tr><td>Outcomes</td><td>Winners, Pilots, Repository</td><td><code>pilots</code>, <code>evaluations</code></td><td>Awards on lock, pilot tracking, faceted solution repository.</td><td class="c"><span class="pill p-ok">Impl.</span></td></tr>
+    <tr><td>Intelligence</td><td>(embedded)</td><td><code>ai</code></td><td>Provider abstraction; application screening, solution summary, jury copilot, mentor matching. Mock by default.</td><td class="c"><span class="pill p-part">Partial</span></td></tr>
+    <tr><td>Analytics</td><td>Reports, Analytics, print views</td><td><code>analytics</code>, <code>reports</code></td><td>Funnel, demographics, build analysis, evaluation and fairness, NPS, computed observations, closure report.</td><td class="c"><span class="pill p-ok">Impl.</span></td></tr>
+    <tr><td>Administration</td><td>Organisations, Users &amp; Roles, Audit Log, Settings</td><td><code>audit</code>, <code>rbac</code></td><td>Organisations, accounts and scoped role grants, append-only audit log, platform settings.</td><td class="c"><span class="pill p-ok">Impl.</span></td></tr>
+  </table>
+  <p class="small muted">Communications is Partial because every send is manual (no scheduler) and there is no bounce or open tracking. Intelligence is Partial because live providers are wired but not configured, and no screening backtest has been run.</p>
+</section>
+
+<!-- ═══════════════════════════════════ 5 ═══════════════════════════════════ -->
+<section>
+  <h2><span class="num">5</span>User roles and access model</h2>
+  <p class="lede">Authorisation is two-dimensional. A user may act only if their roles grant the <strong>capability</strong> and the target is inside their <strong>scope</strong>. Both are checked server-side in <code>src/server/rbac/guard.ts</code> on every mutation; the UI hides what a user cannot do, but is never the enforcement point.</p>
+
+  <table>
+    <thead><tr><th style="width:21%">Role</th><th style="width:14%">Scope</th><th>Purpose</th><th class="r" style="width:12%">Capabilities</th></tr></thead>
+    <tr><td><strong>Super Admin</strong></td><td>Global</td><td>Platform owner. Everything, including settings, break-glass result locking, transition overrides and creating other administrators.</td><td class="r">64</td></tr>
+    <tr><td>T-Hub Admin</td><td>Global</td><td>T-Hub staff across all programs; no platform settings; does not lock results.</td><td class="r">62</td></tr>
+    <tr><td>Program Manager</td><td>Program</td><td>Owns a program end to end: setup, screening, import, teams, evaluation rounds, outcomes.</td><td class="r">47</td></tr>
+    <tr><td>Program Coordinator</td><td>Program</td><td>Day-to-day execution; cannot decide applications, convert intakes or lock results.</td><td class="r">32</td></tr>
+    <tr><td>Corporate Admin</td><td>Organisation</td><td>The client's owner: sees their programs, files problems, tracks pilots.</td><td class="r">16</td></tr>
+    <tr><td>Corporate Reviewer</td><td>Organisation</td><td>Reads and evaluates on their own organisation's programs only.</td><td class="r">11</td></tr>
+    <tr><td>Participant</td><td>Self / team</td><td>Applies; works on their own team's solution.</td><td class="r">11</td></tr>
+    <tr><td>Team Lead</td><td>Team</td><td>Participant plus team management, sandbox key issuance and submission lock.</td><td class="r">14</td></tr>
+    <tr><td>Mentor</td><td>Assigned teams</td><td>Sessions and notes for assigned teams.</td><td class="r">8</td></tr>
+    <tr><td>Jury Member</td><td>Assigned teams</td><td>Scores assigned, non-conflicted teams in an open round.</td><td class="r">8</td></tr>
+    <tr><td>Jury Chair</td><td>Program</td><td>Jury member plus anomaly review, viewing all scores, result locking and winners.</td><td class="r">12</td></tr>
+    <tr><td>Volunteer · Operations · Finance · Viewer</td><td>Program</td><td>Check-in desk; venue and helpdesk; prizes and disbursement; read-only observer.</td><td class="r">4–9</td></tr>
+  </table>
+  <p class="small muted">Capability counts are from <code>src/lib/constants/permissions.ts</code> (64 permissions in total). Roles are additive and each grant may be scoped to an organisation or a program through <code>UserRole.organizationId</code> / <code>programId</code>.</p>
+
+  <h3>Scope rules enforced server-side</h3>
+  <div class="grid2">
+    <div class="card"><h4>Isolation</h4><ul class="small">
+      <li><strong>Corporate:</strong> a corporate role is always scoped by organisation; requests for another client's program are refused, including by URL.</li>
+      <li><strong>Jury:</strong> scoring requires an assignment for (round, juror, team) that is not a declared conflict, in an open round.</li>
+      <li><strong>Team:</strong> editing a solution requires membership of that exact team, and is refused for everyone once locked.</li>
+    </ul></div>
+    <div class="card"><h4>Escalation controls</h4><ul class="small">
+      <li>Only a Super Admin grants or revokes Super Admin / T-Hub Admin, or changes those accounts; the last Super Admin cannot be removed.</li>
+      <li>Jury invitations grant a <em>program-scoped</em> juror role, never a global one, and collect the conflict declaration at acceptance.</li>
+      <li>Program managers can enrol applicants but cannot set passwords, suspend accounts or create staff.</li>
+    </ul></div>
+  </div>
+
+  <div class="callout warn">
+    <span class="t">Review point</span>
+    <p>Identity is local email + password only. There is no SSO for T-Hub staff, no MFA for privileged roles, no self-service password reset, and email verification (<code>User.emailVerifiedAt</code>) exists in the schema but is not enforced. For a platform where a Super Admin can override decisions and export applicant PII, privileged roles should authenticate through T-Hub's identity provider with MFA (decision D4).</p>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════ 6 ═══════════════════════════════════ -->
+<section>
+  <h2><span class="num">6</span>Core flow: participant to pilot</h2>
+  <p class="lede">Each entity in the core chain has an explicit status vocabulary, held in <code>src/lib/constants/domain.ts</code> and validated at the service boundary. Where a transition matters, it is enforced as a state machine rather than left to the UI.</p>
+
+  <figure>
+    <svg viewBox="0 0 760 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Core entity chain">
+      <defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8a93a8"/></marker></defs>
+      <g font-size="10">
+        <g transform="translate(0,20)">
+          <rect x="2" width="84" height="44" rx="5" fill="#fff" stroke="#b9c1d3"/><text x="44" y="19" text-anchor="middle" font-weight="650" fill="#14213d">Participant</text><text x="44" y="33" text-anchor="middle" fill="#5c677d" font-size="8.5">User · Application</text>
+          <line x1="86" y1="22" x2="100" y2="22" stroke="#8a93a8" stroke-width="1.2" marker-end="url(#ah2)"/>
+          <rect x="102" width="80" height="44" rx="5" fill="#fff" stroke="#b9c1d3"/><text x="142" y="19" text-anchor="middle" font-weight="650" fill="#14213d">Team</text><text x="142" y="33" text-anchor="middle" fill="#5c677d" font-size="8.5">Team · Member</text>
+          <line x1="182" y1="22" x2="196" y2="22" stroke="#8a93a8" stroke-width="1.2" marker-end="url(#ah2)"/>
+          <rect x="198" width="80" height="44" rx="5" fill="#eceffd" stroke="#3b4fd8"/><text x="238" y="19" text-anchor="middle" font-weight="650" fill="#14213d">Solution</text><text x="238" y="33" text-anchor="middle" fill="#5c677d" font-size="8.5">1 per team</text>
+          <line x1="278" y1="22" x2="292" y2="22" stroke="#8a93a8" stroke-width="1.2" marker-end="url(#ah2)"/>
+          <rect x="294" width="86" height="44" rx="5" fill="#fff" stroke="#b9c1d3"/><text x="337" y="19" text-anchor="middle" font-weight="650" fill="#14213d">Submission</text><text x="337" y="33" text-anchor="middle" fill="#5c677d" font-size="8.5">locked snapshot</text>
+          <line x1="380" y1="22" x2="394" y2="22" stroke="#8a93a8" stroke-width="1.2" marker-end="url(#ah2)"/>
+          <rect x="396" width="78" height="44" rx="5" fill="#fff" stroke="#b9c1d3"/><text x="435" y="19" text-anchor="middle" font-weight="650" fill="#14213d">Jury</text><text x="435" y="33" text-anchor="middle" fill="#5c677d" font-size="8.5">Assignment</text>
+          <line x1="474" y1="22" x2="488" y2="22" stroke="#8a93a8" stroke-width="1.2" marker-end="url(#ah2)"/>
+          <rect x="490" width="84" height="44" rx="5" fill="#fff" stroke="#b9c1d3"/><text x="532" y="19" text-anchor="middle" font-weight="650" fill="#14213d">Evaluation</text><text x="532" y="33" text-anchor="middle" fill="#5c677d" font-size="8.5">raw Score rows</text>
+          <line x1="574" y1="22" x2="588" y2="22" stroke="#8a93a8" stroke-width="1.2" marker-end="url(#ah2)"/>
+          <rect x="590" width="74" height="44" rx="5" fill="#fff" stroke="#b9c1d3"/><text x="627" y="19" text-anchor="middle" font-weight="650" fill="#14213d">Winner</text><text x="627" y="33" text-anchor="middle" fill="#5c677d" font-size="8.5">Award</text>
+          <line x1="664" y1="22" x2="678" y2="22" stroke="#8a93a8" stroke-width="1.2" marker-end="url(#ah2)"/>
+          <rect x="680" width="76" height="44" rx="5" fill="#eceffd" stroke="#3b4fd8"/><text x="718" y="19" text-anchor="middle" font-weight="650" fill="#14213d">Pilot</text><text x="718" y="33" text-anchor="middle" fill="#5c677d" font-size="8.5">Milestones</text>
+        </g>
+        <text x="2" y="96" fill="#5c677d" font-size="9">Gates: CONFIRMED application → may form a team · one Solution per Team · LOCKED submission → evaluable · non-conflicted assignment → may score · all evaluations in → results lock → awards</text>
+      </g>
+    </svg>
+    <figcaption>Figure 2 — The core chain. The Solution is the anchor; everything before it qualifies a team to build, everything after it judges and carries the result forward.</figcaption>
+  </figure>
+
+  <h3>State machines</h3>
+  <h4>Application <span class="muted small">— legal transitions enforced in the service layer; Super Admin override is audited</span></h4>
+  <div class="chain"><span class="s">DRAFT</span><span class="a">→</span><span class="s">SUBMITTED</span><span class="a">→</span><span class="s">UNDER_REVIEW</span><span class="a">→</span><span class="s">ELIGIBLE</span><span class="a">→</span><span class="s">SHORTLISTED</span><span class="a">→</span><span class="s">CONFIRMED</span><span class="a">·</span><span class="s">INELIGIBLE</span><span class="s">WAITLISTED</span><span class="s">REJECTED</span><span class="s">WITHDRAWN</span></div>
+  <h4>Team</h4>
+  <div class="chain"><span class="s">FORMING</span><span class="a">→</span><span class="s">ACTIVE</span><span class="a">→</span><span class="s">SUBMITTED</span><span class="a">·</span><span class="s">WITHDRAWN</span><span class="s">DISQUALIFIED</span></div>
+  <h4>Solution and submission</h4>
+  <div class="chain"><span class="s">DRAFT</span><span class="a">→</span><span class="s">IN_PROGRESS</span><span class="a">→</span><span class="s">READY</span><span class="a">→</span><span class="s">SUBMITTED</span><span class="a">→</span><span class="s">LOCKED</span><span class="a">→</span><span class="s">EVALUATED</span><span class="a">&nbsp;&nbsp;|&nbsp;&nbsp;submission:</span><span class="s">DRAFT</span><span class="s">READY</span><span class="s">LOCKED</span><span class="s">REOPENED</span><span class="s">LATE</span></div>
+  <h4>Evaluation round and conflict</h4>
+  <div class="chain"><span class="s">PENDING</span><span class="a">→</span><span class="s">OPEN</span><span class="a">→</span><span class="s">CLOSED</span><span class="a">→</span><span class="s">LOCKED</span><span class="a">&nbsp;&nbsp;|&nbsp;&nbsp;conflict:</span><span class="s">NONE</span><span class="s">POTENTIAL</span><span class="s">CONFLICT</span></div>
+  <h4>Pilot</h4>
+  <div class="chain"><span class="s">UNDER_REVIEW</span><span class="a">→</span><span class="s">PILOT_PROPOSED</span><span class="a">→</span><span class="s">APPROVED</span><span class="a">→</span><span class="s">POC</span><span class="a">→</span><span class="s">PILOT</span><span class="a">→</span><span class="s">COMMERCIAL_DISCUSSION</span><span class="a">→</span><span class="s">DEPLOYED</span><span class="a">·</span><span class="s">CLOSED</span></div>
+
+  <h3>Load-bearing behaviours</h3>
+  <table>
+    <thead><tr><th style="width:24%">Behaviour</th><th>Implementation</th></tr></thead>
+    <tr><td>Submission lock</td><td><code>lockSubmissionAction</code> re-runs the submission check, refuses if blocking issues remain or the deadline has passed, writes <code>Submission.snapshotJson</code> (artifact manifest) and <code>repoCommitSha</code>, and audits. Jury reads resolve through the locked submission, so a later push to the repository cannot change what is judged.</td></tr>
+    <tr><td>Scoring</td><td>Raw scores per (evaluation, criterion). Derived on read: normalised = raw ÷ max; weighted = normalised × weight; juror total = Σ weighted ÷ Σ weight × 100; team final = mean of juror totals over submitted, non-conflicted evaluations. A weight correction never destroys data.</td></tr>
+    <tr><td>Fairness</td><td><code>anomaly.ts</code> computes per-team spread, per-juror z-score against the cohort, missing required comments and incomplete assignments. It flags for the chair; it never changes a score.</td></tr>
+    <tr><td>Result lock</td><td><code>lockResultsAction</code> is refused while evaluations are outstanding; once locked, the program can only move forward to Post-Program or Archived (Super Admin excepted).</td></tr>
+  </table>
+</section>
+
+<!-- ═══════════════════════════════════ 7 ═══════════════════════════════════ -->
+<section>
+  <h2><span class="num">7</span>Solution and artifact types</h2>
+  <p class="lede">A solution declares one of six types: Software, AI / Agent, Hardware, No-Code / Design, Business Innovation or Research. Its evidence is a set of artifacts drawn from a single registry of 48 types in 9 families (<code>src/lib/artifacts/registry.ts</code>). Adding a type is a data change, not a UI change.</p>
+
+  <table>
+    <thead><tr><th style="width:13%">Family</th><th>Types</th><th style="width:25%">How the jury sees it</th></tr></thead>
+    <tr><td><strong>Code</strong></td><td>GitHub, GitLab, Bitbucket repository · source ZIP · container image · notebook (.ipynb / Colab)</td><td>Repository card with pinned commit, languages, README check; downloads</td></tr>
+    <tr><td><strong>Live</strong></td><td>Live demo · web app · API endpoint · mobile app · Android APK · TestFlight · external sandbox (Replit, CodeSandbox)</td><td>Embedded iframe with health check; links; APK download</td></tr>
+    <tr><td><strong>AI</strong></td><td>Model (e.g. Hugging Face) · AI agent · prompt set · RAG system · model card · benchmark results · generated dataset</td><td>Links, inline PDF model cards, benchmark tables</td></tr>
+    <tr><td><strong>Design</strong></td><td>Figma file · wireframe · interactive prototype · design system</td><td>Embedded Figma and prototype; images</td></tr>
+    <tr><td><strong>Hardware</strong></td><td>CAD (STEP, STL, DWG, F3D) · PCB (KiCad, Eagle) · 3D model · simulation · bill of materials · prototype photos · firmware</td><td>Downloads, image gallery, BOM as table</td></tr>
+    <tr><td><strong>Business</strong></td><td>Pitch deck · financial model · business case · ROI model · go-to-market plan</td><td>PDF inline; spreadsheets as tables; PPTX by download</td></tr>
+    <tr><td><strong>Media</strong></td><td>Demo video · pitch video · screen recording · audio · image</td><td>Inline player; YouTube, Vimeo and Drive links converted to embeds</td></tr>
+    <tr><td><strong>Document</strong></td><td>Architecture diagram · technical documentation · user guide · spreadsheet · PDF</td><td>Image or inline PDF</td></tr>
+    <tr><td><strong>Other</strong></td><td>External link · other artifact</td><td>Link or download</td></tr>
+  </table>
+
+  <div class="grid2">
+    <div class="card">
+      <h4>Supply and safety rules</h4>
+      <ul class="small">
+        <li>Each type is <em>link</em>, <em>upload</em> or <em>either</em>, with an extension allow-list. The registry caps uploads at 25 MB by default, raised to 200 MB for APKs and 500 MB for video. The effective limit is 25 MB everywhere — see the gaps table below.</li>
+        <li>A blocklist (executables, scripts, <code>.html</code>, <code>.svg</code>) wins over any allow-list, and uploads are served only through <code>/api/files/[...key]</code>, which re-checks permission on every download.</li>
+        <li>Validation is by extension and declared MIME type only — there is <strong>no content sniffing or malware scan</strong> (§12).</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Submission check — 11 issue codes</h4>
+      <p class="small"><code>MISSING_FIELD</code> · <code>MISSING_ARTIFACT</code> · <code>REPO_NOT_LINKED</code> · <code>REPO_NO_README</code> · <code>EMPTY_ARTIFACT</code> · <code>INVALID_URL</code> · <code>FILE_TOO_LARGE</code> · <code>UNSUPPORTED_FILE</code> · <code>UNREACHABLE_URL</code> · <code>MISSING_DECLARATION</code> · <code>DEADLINE_PASSED</code></p>
+      <p class="small">Required artifacts come from the program's <code>SubmissionRequirement</code> rows, which can be per challenge. Blocking issues prevent the lock.</p>
+    </div>
+  </div>
+
+  <h3>Gaps specific to artifacts</h3>
+  <table class="compact">
+    <thead><tr><th style="width:30%">Item</th><th>Current state</th><th class="c" style="width:12%">Status</th></tr></thead>
+    <tr><td>GitHub verification</td><td>Commit pinning is real. Repository metadata is fetched only when <code>GITHUB_TOKEN</code> is set; otherwise repos are linked and marked unverified. No OAuth app, so private repositories cannot be read.</td><td class="c"><span class="pill p-part">Partial</span></td></tr>
+    <tr><td>GitLab, Bitbucket, Hugging Face</td><td>Accepted as links; no metadata, commit pinning or verification.</td><td class="c"><span class="pill p-stub">Stub</span></td></tr>
+    <tr><td>PPTX decks</td><td>PDF renders inline; PPTX is download-only.</td><td class="c"><span class="pill p-part">Partial</span></td></tr>
+    <tr><td>Large video and APK uploads</td><td>The registry allows 500 MB video and 200 MB APKs, but uploads go through a server action whose body limit is 25 MB (<code>next.config.ts</code>). In practice, any upload over 25 MB fails. Links to YouTube or Drive work. Production needs presigned direct-to-storage uploads.</td><td class="c"><span class="pill p-part">Partial</span></td></tr>
+    <tr><td>Uploaded file storage</td><td>Local disk only; the S3 driver throws (§10).</td><td class="c"><span class="pill p-stub">Stub</span></td></tr>
+  </table>
+</section>
+
+<!-- ═══════════════════════════════════ 8 ═══════════════════════════════════ -->
+<section>
+  <h2><span class="num">8</span>Current architecture</h2>
+  <p class="lede">A modular monolith: one Next.js application, one database, with domain boundaries enforced by a server-only service layer. This is the right shape for the expected volume — hundreds of programs, tens of thousands of participants — where a single transactional store is a feature, because the core invariant is that the locked submission is exactly what the jury evaluated.</p>
+
+  <figure>
+    <svg viewBox="0 0 760 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Architecture diagram">
+      <defs><marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8a93a8"/></marker></defs>
+      <g font-size="10">
+        <!-- clients -->
+        <rect x="10" y="10" width="150" height="40" rx="5" fill="#fff" stroke="#b9c1d3"/><text x="85" y="27" text-anchor="middle" font-weight="650" fill="#14213d">Browser</text><text x="85" y="41" text-anchor="middle" fill="#5c677d" font-size="8.5">staff · jury · participants</text>
+        <rect x="10" y="60" width="150" height="40" rx="5" fill="#fff" stroke="#b9c1d3"/><text x="85" y="77" text-anchor="middle" font-weight="650" fill="#14213d">Public visitor</text><text x="85" y="91" text-anchor="middle" fill="#5c677d" font-size="8.5">microsite · enquiry</text>
+        <rect x="10" y="110" width="150" height="40" rx="5" fill="#fff" stroke="#b9c1d3"/><text x="85" y="127" text-anchor="middle" font-weight="650" fill="#14213d">Team's own code</text><text x="85" y="141" text-anchor="middle" fill="#5c677d" font-size="8.5">bearer sandbox key</text>
+        <!-- app box -->
+        <rect x="190" y="6" width="380" height="186" rx="6" fill="#f4f6fa" stroke="#d9dee8"/>
+        <text x="202" y="22" fill="#5c677d" font-size="8.5" font-weight="650" letter-spacing=".08em">NEXT.JS 15 APPLICATION (single deployable)</text>
+        <rect x="202" y="30" width="170" height="44" rx="4" fill="#fff" stroke="#b9c1d3"/><text x="287" y="48" text-anchor="middle" font-weight="650" fill="#14213d">Server Components</text><text x="287" y="62" text-anchor="middle" fill="#5c677d" font-size="8.5">74 pages · (console) (public) (auth)</text>
+        <rect x="386" y="30" width="172" height="44" rx="4" fill="#fff" stroke="#b9c1d3"/><text x="472" y="48" text-anchor="middle" font-weight="650" fill="#14213d">Server Actions</text><text x="472" y="62" text-anchor="middle" fill="#5c677d" font-size="8.5">all internal mutations</text>
+        <rect x="386" y="80" width="172" height="34" rx="4" fill="#fff" stroke="#b9c1d3"/><text x="472" y="95" text-anchor="middle" font-weight="650" fill="#14213d">5 API routes</text><text x="472" y="107" text-anchor="middle" fill="#5c677d" font-size="8">files · exports · /api/sandbox/v1</text>
+        <rect x="202" y="80" width="170" height="34" rx="4" fill="#eceffd" stroke="#3b4fd8"/><text x="287" y="95" text-anchor="middle" font-weight="650" fill="#14213d">Service layer</text><text x="287" y="107" text-anchor="middle" fill="#5c677d" font-size="8">src/server/&lt;domain&gt; — rules + authz</text>
+        <rect x="202" y="122" width="356" height="62" rx="4" fill="#fff" stroke="#b9c1d3"/>
+        <text x="380" y="137" text-anchor="middle" fill="#5c677d" font-size="8.5" font-weight="650" letter-spacing=".06em">CROSS-CUTTING</text>
+        <text x="214" y="154" fill="#14213d" font-size="9">RBAC guard + scope</text><text x="330" y="154" fill="#14213d" font-size="9">Audit (append-only)</text><text x="452" y="154" fill="#14213d" font-size="9">Session (HMAC cookie)</text>
+        <text x="214" y="172" fill="#14213d" font-size="9">StorageAdapter</text><text x="330" y="172" fill="#14213d" font-size="9">AIProvider</text><text x="452" y="172" fill="#14213d" font-size="9">Email transport</text>
+        <!-- arrows clients to app -->
+        <line x1="160" y1="30" x2="200" y2="50" stroke="#8a93a8" stroke-width="1.1" marker-end="url(#ah3)"/>
+        <line x1="160" y1="80" x2="200" y2="58" stroke="#8a93a8" stroke-width="1.1" marker-end="url(#ah3)"/>
+        <!-- routed through the gap below the service layer so it does not cross it -->
+        <path d="M160,130 L196,118 L466,118 L466,116.5" fill="none" stroke="#8a93a8" stroke-width="1.1" marker-end="url(#ah3)"/>
+        <!-- db -->
+        <rect x="190" y="214" width="180" height="52" rx="6" fill="#fff" stroke="#3b4fd8"/><text x="280" y="234" text-anchor="middle" font-weight="650" fill="#14213d">Prisma 6 → database</text><text x="280" y="250" text-anchor="middle" fill="#5c677d" font-size="8.5">SQLite today · PostgreSQL target</text><text x="280" y="261" text-anchor="middle" fill="#5c677d" font-size="8">57 models</text>
+        <rect x="390" y="214" width="180" height="52" rx="6" fill="#fff" stroke="#b9c1d3" stroke-dasharray="4 3"/><text x="480" y="234" text-anchor="middle" font-weight="650" fill="#14213d">File storage</text><text x="480" y="250" text-anchor="middle" fill="#5c677d" font-size="8.5">local .storage/ today</text><text x="480" y="261" text-anchor="middle" fill="#b42318" font-size="8">S3 driver not implemented</text>
+        <line x1="280" y1="192" x2="280" y2="212" stroke="#8a93a8" stroke-width="1.1" marker-end="url(#ah3)"/>
+        <line x1="480" y1="192" x2="480" y2="212" stroke="#8a93a8" stroke-width="1.1" marker-end="url(#ah3)"/>
+        <!-- external -->
+        <text x="600" y="22" fill="#5c677d" font-size="8.5" font-weight="650" letter-spacing=".08em">EXTERNAL (optional)</text>
+        <rect x="600" y="30" width="150" height="30" rx="4" fill="#fff" stroke="#b9c1d3"/><text x="675" y="49" text-anchor="middle" fill="#14213d" font-size="9">SMTP relay</text>
+        <rect x="600" y="66" width="150" height="30" rx="4" fill="#fff" stroke="#b9c1d3"/><text x="675" y="85" text-anchor="middle" fill="#14213d" font-size="9">LLM APIs (3 providers)</text>
+        <rect x="600" y="102" width="150" height="30" rx="4" fill="#fff" stroke="#b9c1d3"/><text x="675" y="121" text-anchor="middle" fill="#14213d" font-size="9">GitHub REST API</text>
+        <rect x="600" y="138" width="150" height="30" rx="4" fill="#fff" stroke="#b9c1d3" stroke-dasharray="4 3"/><text x="675" y="157" text-anchor="middle" fill="#5c677d" font-size="9">S3-compatible store</text>
+        <line x1="570" y1="160" x2="598" y2="60" stroke="#8a93a8" stroke-width="1" marker-end="url(#ah3)"/>
+        <line x1="570" y1="164" x2="598" y2="82" stroke="#8a93a8" stroke-width="1" marker-end="url(#ah3)"/>
+        <line x1="570" y1="168" x2="598" y2="118" stroke="#8a93a8" stroke-width="1" marker-end="url(#ah3)"/>
+        <text x="600" y="196" fill="#5c677d" font-size="8.5">Each is selected by env var and</text>
+        <text x="600" y="208" fill="#5c677d" font-size="8.5">has a mock or "not delivered"</text>
+        <text x="600" y="220" fill="#5c677d" font-size="8.5">mode, so the app runs offline.</text>
+        <text x="10" y="290" fill="#5c677d" font-size="8.5">Dashed = not production-ready. No middleware layer: each page and action resolves the session itself via requireActor().</text>
+      </g>
+    </svg>
+    <figcaption>Figure 3 — Runtime architecture as built.</figcaption>
+  </figure>
+
+  <h3>Technology</h3>
+  <table class="compact">
+    <thead><tr><th style="width:20%">Concern</th><th>Choice</th><th style="width:34%">Assessment</th></tr></thead>
+    <tr><td>Framework</td><td>Next.js 15.5 App Router, React 19.2, TypeScript 5.9 (strict)</td><td>Current and mainstream; no exotic dependencies.</td></tr>
+    <tr><td>Mutations</td><td>Server Actions; Zod v4 validation at each boundary</td><td>Authorisation sits next to the rule; no client-trusted path.</td></tr>
+    <tr><td>Data</td><td>Prisma 6.19; schema written to the SQLite ∩ PostgreSQL intersection</td><td>Portable by design; needs migrations before production.</td></tr>
+    <tr><td>Auth</td><td>Signed httpOnly cookie → DB session row; scrypt hashing (<code>node:crypto</code>)</td><td>Revocable and sound; lacks SSO, MFA, reset and throttling.</td></tr>
+    <tr><td>UI</td><td>Tailwind CSS v4, in-house components, Recharts, lucide icons</td><td>No component-library lock-in.</td></tr>
+    <tr><td>Email</td><td>nodemailer over pooled SMTP; HTML + text parts</td><td>Works when configured; sends inline in the request.</td></tr>
+    <tr><td>Dependencies</td><td>13 runtime packages, no native modules</td><td>Small attack surface; installs on Windows with no build tools.</td></tr>
+  </table>
+
+  <h3>Layering rules worth keeping</h3>
+  <ul>
+    <li><code>src/app</code> may import <code>src/server</code> and <code>src/components</code>; <code>src/server</code> never imports <code>src/app</code>.</li>
+    <li>Every service function calls <code>requirePermission(actor, permission, scope)</code> before touching data; <code>AuthorizationError</code> propagates and the UI renders a refusal.</li>
+    <li>External systems sit behind adapters (<code>StorageAdapter</code>, <code>AIProvider</code>, email transport, GitHub) selected by environment variables, each with an honest offline mode.</li>
+    <li>Every state transition writes an audit row with old and new values; audit writes never fail the action they record.</li>
+  </ul>
+</section>
+
+<!-- ═══════════════════════════════════ 9 ═══════════════════════════════════ -->
+<section>
+  <h2><span class="num">9</span>Database</h2>
+  <p class="lede">57 Prisma models (<code>prisma/schema.prisma</code>). The schema avoids native enums, JSON columns and arrays so that changing the database from SQLite to PostgreSQL is a one-line provider change. Status vocabularies live in typed constants and are validated with Zod.</p>
+
+  <table class="compact">
+    <thead><tr><th style="width:22%">Domain</th><th>Models</th></tr></thead>
+    <tr><td>Identity &amp; access</td><td>Organization, User, UserRole, Session, RateLimit</td></tr>
+    <tr><td>Programs</td><td>ProgramTemplate, Program, Challenge, FormField, Milestone, SubmissionRequirement, Resource</td></tr>
+    <tr><td>Origination</td><td>ProblemIntake</td></tr>
+    <tr><td>Applications</td><td>Application, ApplicationAnswer, ApplicationChallengePreference</td></tr>
+    <tr><td>Teams &amp; mentoring</td><td>Team, TeamMember, TeamInvitation, MentorProfile, MentorAssignment, MentorSession</td></tr>
+    <tr><td>Solutions</td><td>Solution, Artifact, RepositoryLink, Submission</td></tr>
+    <tr><td>Evaluation</td><td>JuryProfile, JuryInvitation, EvaluationRound, EvaluationCriterion, JuryAssignment, Evaluation, Score</td></tr>
+    <tr><td>Outcomes</td><td>Prize, Award, Pilot, PilotMilestone, Feedback, Report</td></tr>
+    <tr><td>Live operations</td><td>CheckIn, OpsAsset, Ticket, TicketComment, Announcement, Notification</td></tr>
+    <tr><td>Sandbox</td><td>SandboxResource, SandboxKey, SandboxCall</td></tr>
+    <tr><td>Public surface</td><td>MicrositeSection, FaqItem, Testimonial, Partner, Lead, ProgramView</td></tr>
+    <tr><td>Platform</td><td>AuditLog, AIJob, EmailDelivery</td></tr>
+  </table>
+
+  <h3>Invariants</h3>
+  <ul>
+    <li><strong>One solution per team</strong> (<code>Solution.teamId @unique</code>). Versions live in <code>Submission</code> rows, not duplicate solutions.</li>
+    <li><strong>Stable challenge identity</strong> — <code>@@unique([programId, code])</code>; applications reference the id.</li>
+    <li><strong>One application per person per program</strong> — <code>@@unique([programId, userId])</code>; <strong>one evaluation per juror per team per round</strong>.</li>
+    <li><strong>Scores stored raw</strong>; totals on <code>Evaluation</code> are caches written at submit and always recomputable.</li>
+    <li><strong>Money in integer minor units</strong>; the single exception is <code>ProblemIntake.annualValue</code> (BigInt), because enterprise-scale annual values overflow 32 bits.</li>
+    <li><strong>Audit is append-only</strong>; rows are never updated or deleted.</li>
+  </ul>
+
+  <h3>Findings</h3>
+  <table>
+    <thead><tr><th style="width:28%">Finding</th><th>Detail and recommendation</th><th class="c" style="width:12%">Severity</th></tr></thead>
+    <tr><td>No migration history</td><td>Schema changes are applied with <code>prisma db push</code>. Production needs <code>prisma migrate</code> with committed migrations, reviewed in CI and applied by <code>migrate deploy</code>.</td><td class="c"><span class="pill p-hi">High</span></td></tr>
+    <tr><td>SQLite file database</td><td>Single writer, no network access, no point-in-time recovery. Move to managed PostgreSQL with automated backups before live use.</td><td class="c"><span class="pill p-hi">High</span></td></tr>
+    <tr><td>Status fields are free strings</td><td>Validated at the service boundary but not by the database. Add Postgres <code>CHECK</code> constraints for the core status columns after migration.</td><td class="c"><span class="pill p-lo">Low</span></td></tr>
+    <tr><td>Cascade deletes reach PII-bearing children</td><td>Deleting a program cascades to applications, answers and teams. That is correct for test data, but production needs soft-delete or archival plus a documented PII-erasure path.</td><td class="c"><span class="pill p-med">Medium</span></td></tr>
+    <tr><td>PII inventory not documented</td><td><code>User</code> (contact, education, links), <code>ApplicationAnswer</code> (free text), <code>CheckIn</code>, <code>EmailDelivery</code> and <code>AuditLog</code> (old/new values) all hold personal data. A data map is needed for DPDP compliance.</td><td class="c"><span class="pill p-med">Medium</span></td></tr>
+  </table>
+
+  <h3>Current dataset</h3>
+  <p>The demo database holds 8 organisations, 8 programs, 15 challenges, 8 problem intakes, 952 applications (502 on FEG, matching the real intake volume), 83 teams, 71 solutions, 337 artifacts and 1,023 users. <strong>All people are synthetic.</strong> The FEG program structure mirrors a real T-Hub hackathon; the TGTRANSCO program is a realistic proposal with invented assets and people.</p>
+</section>
+
+<!-- ═══════════════════════════════════ 10 ═══════════════════════════════════ -->
+<section>
+  <h2><span class="num">10</span>Integrations</h2>
+  <p class="lede">Every external dependency sits behind an adapter selected by configuration, with an offline mode that is honest about not working — the email log says "not delivered" rather than claiming a send. The table separates what is built from what a production program needs.</p>
+
+  <table>
+    <thead><tr><th style="width:16%">Integration</th><th style="width:22%">Purpose</th><th>Current state</th><th style="width:20%">Needed for production</th><th class="c" style="width:10%">Status</th></tr></thead>
+    <tr><td><strong>Email (SMTP)</strong></td><td>Lifecycle mail, test sends, delivery log</td><td>nodemailer over pooled SMTP with a live connection test; 12 templates. Sends sequentially inside the request. No scheduler, bounce or open tracking.</td><td>Transactional provider (SES / Resend / Postmark), authenticated sending domain, webhooks, queued sends</td><td class="c"><span class="pill p-part">Partial</span></td></tr>
+    <tr><td><strong>Object storage</strong></td><td>Artifact and resource files</td><td>Local disk adapter works. <code>S3Adapter</code> is a class whose methods throw "not implemented in this build".</td><td>Implement S3-compatible driver (or SDK), presigned uploads, encryption at rest</td><td class="c"><span class="pill p-stub">Stub</span></td></tr>
+    <tr><td><strong>AI providers</strong></td><td>Screening, summaries, jury copilot, matching</td><td>Anthropic, OpenAI and Google implemented with <code>fetch</code>; deterministic mock is the default. Every call recorded in <code>AIJob</code>.</td><td>Provider choice, data-processing terms, PII policy, screening backtest</td><td class="c"><span class="pill p-part">Partial</span></td></tr>
+    <tr><td><strong>GitHub</strong></td><td>Repository verification, commit pinning</td><td>REST metadata with <code>GITHUB_TOKEN</code>; commit pinning real. No OAuth or GitHub App, so no private-repo access.</td><td>Registered GitHub App with per-team installation</td><td class="c"><span class="pill p-part">Partial</span></td></tr>
+    <tr><td><strong>Identity provider</strong></td><td>Staff sign-in, MFA</td><td>None. Local passwords only.</td><td>OIDC with T-Hub's Google Workspace or Microsoft Entra for staff; MFA</td><td class="c"><span class="pill p-no">Not started</span></td></tr>
+    <tr><td><strong>WhatsApp / SMS</strong></td><td>Reminders, day-of updates</td><td>Variables reserved in <code>.env.example</code>; no adapter code.</td><td>WhatsApp Business API provider; DLT-registered SMS templates (India)</td><td class="c"><span class="pill p-no">Not started</span></td></tr>
+    <tr><td><strong>Zoho</strong></td><td>CRM leads, Projects TAT tracking</td><td>Mentioned in architecture docs; no code. Enquiries are captured in HackOps' own inbox.</td><td>Decide system-of-record boundary first (D13)</td><td class="c"><span class="pill p-no">Not started</span></td></tr>
+    <tr><td><strong>Observability</strong></td><td>Errors, metrics, uptime</td><td>None — 25 <code>console.error</code> call sites.</td><td>Error tracking, structured logs, uptime and alerting</td><td class="c"><span class="pill p-no">Not started</span></td></tr>
+    <tr><td><strong>Malware scanning</strong></td><td>Uploaded artifacts</td><td>None; extension and MIME checks only.</td><td>Scan on upload (e.g. ClamAV or the storage provider's scanner)</td><td class="c"><span class="pill p-no">Not started</span></td></tr>
+    <tr><td><strong>Calendar</strong></td><td>Mentor slots, jury sessions</td><td>None.</td><td>Optional — ICS invites are sufficient initially</td><td class="c"><span class="pill p-no">Not started</span></td></tr>
+    <tr><td><strong>Payments / payouts</strong></td><td>Prize disbursement</td><td>Prizes and awards recorded; no payout integration.</td><td>Out of scope — Finance disburses outside the platform</td><td class="c"><span class="pill p-no">Not started</span></td></tr>
+    <tr><td><strong>Innovation sandbox</strong></td><td>Synthetic APIs and datasets for teams</td><td>Built in: bearer keys (scrypt-hashed, scoped, revocable), DB-backed rate limit, metering, deterministic simulators.</td><td>Connect real non-production corporate endpoints where a client provides them</td><td class="c"><span class="pill p-ok">Implemented</span></td></tr>
+  </table>
+</section>
+
+<!-- ═══════════════════════════════════ 11 ═══════════════════════════════════ -->
+<section>
+  <h2><span class="num">11</span>Prototype vs production</h2>
+  <p class="lede">The prototype was built to run with zero configuration on a clean laptop, which is the right goal for a prototype and the wrong default for production. Each row below is a conventional piece of infrastructure work; none requires changing the domain model.</p>
+
+  <table>
+    <thead><tr><th style="width:17%">Area</th><th style="width:30%">Prototype today</th><th>Production requirement</th><th class="c" style="width:8%">Effort</th></tr></thead>
+    <tr><td>Source control</td><td>Local folder; not a Git repository</td><td>T-Hub GitHub organisation repo, protected main branch, pull-request review</td><td class="c">S</td></tr>
+    <tr><td>Build &amp; deploy</td><td><code>next dev</code> on a laptop; production build verified locally</td><td>CI running typecheck, tests and build on every PR; automated deploys to staging and production</td><td class="c">S</td></tr>
+    <tr><td>Hosting</td><td>None</td><td>Managed Node host or container platform in an Indian region; HTTPS; custom domain</td><td class="c">S–M</td></tr>
+    <tr><td>Database</td><td>SQLite file, <code>db push</code></td><td>Managed PostgreSQL, migrations, daily backups and PITR, restore drill</td><td class="c">M</td></tr>
+    <tr><td>File storage</td><td>Local <code>.storage/</code></td><td>S3-compatible bucket, presigned upload and download, encryption, lifecycle rules</td><td class="c">M</td></tr>
+    <tr><td>Identity</td><td>Email + password; demo personas in dev</td><td>SSO + MFA for staff; throttled participant sign-in; password reset; email verification</td><td class="c">M</td></tr>
+    <tr><td>Secrets</td><td><code>.env</code> file</td><td>Platform secret store; rotation for <code>AUTH_SECRET</code>, SMTP, AI and GitHub keys</td><td class="c">S</td></tr>
+    <tr><td>Background work</td><td>Inline in requests</td><td>Job queue for email batches, AI screening, imports, scheduled reminders, cleanup</td><td class="c">M</td></tr>
+    <tr><td>Email</td><td>SMTP when configured; manual sends</td><td>Authenticated sending domain (SPF, DKIM, DMARC), provider webhooks, scheduled triggers</td><td class="c">S–M</td></tr>
+    <tr><td>Observability</td><td>Console logs</td><td>Error tracking, structured logs, uptime checks, alert routing to an on-call owner</td><td class="c">S</td></tr>
+    <tr><td>Security headers</td><td>nosniff, frame, referrer, permissions</td><td>Add Content-Security-Policy and HSTS</td><td class="c">S</td></tr>
+    <tr><td>Data protection</td><td>Synthetic data only</td><td>Privacy notice and consent at application, retention schedule, erasure workflow, data map</td><td class="c">M</td></tr>
+    <tr><td>Seed &amp; demo data</td><td>1,023 seeded accounts share one documented password</td><td>Production database starts empty; seed and demo personas never run outside development</td><td class="c">S</td></tr>
+    <tr><td>Testing</td><td>173 unit/integration tests on a seeded DB</td><td>Same in CI against Postgres; end-to-end smoke tests; load test of the application and judging paths</td><td class="c">M</td></tr>
+  </table>
+  <p class="small muted">Effort: S ≈ under a week, M ≈ one to three weeks, for one engineer familiar with the stack.</p>
+</section>
+
+<!-- ═══════════════════════════════════ 12 ═══════════════════════════════════ -->
+<section>
+  <h2><span class="num">12</span>Security</h2>
+
+  <h3>Strengths</h3>
+  <div class="grid2">
+    <ul class="small">
+      <li>Server-side, two-dimensional authorisation on every mutation, with 25 dedicated security-boundary tests (corporate isolation, jury isolation, team isolation, lock immutability).</li>
+      <li>Session cookies are HMAC-signed, httpOnly, SameSite=Lax and Secure in production, and backed by a revocable DB row; suspension ends all sessions immediately.</li>
+      <li>scrypt password hashing with constant-time comparison; administrator-created accounts get an unusable hash until a password is set.</li>
+      <li>Zod validation at every boundary; email composer input is HTML-escaped (with a test); CSV exports are escaped against formula injection.</li>
+    </ul>
+    <ul class="small">
+      <li>Append-only audit log covering state changes, exports, overrides, role grants and logins, including failed ones.</li>
+      <li>Files never served from a public path; the download route re-checks permission; executable and script extensions blocked.</li>
+      <li>Sandbox keys stored as prefix + scrypt hash, shown once, scoped, expiring, revocable and rate-limited.</li>
+      <li>Demo one-click sign-in refuses to run in a production build; <code>AUTH_SECRET</code> is mandatory in production.</li>
+    </ul>
+  </div>
+
+  <h3>Gaps</h3>
+  <table>
+    <thead><tr><th style="width:4%">#</th><th style="width:28%">Gap</th><th>Risk and recommendation</th><th class="c" style="width:10%">Severity</th></tr></thead>
+    <tr><td>S1</td><td>No sign-in throttling or lockout</td><td><code>loginAction</code> has no rate limit, so a public URL invites credential stuffing. Throttle by account and IP using the existing <code>RateLimit</code> table.</td><td class="c"><span class="pill p-hi">High</span></td></tr>
+    <tr><td>S2</td><td>Seeded accounts with a shared, documented password</td><td>1,023 demo accounts, including the only Super Admin, use the password published in the README. The production database must never be seeded, and any shared demo instance must have these locked first.</td><td class="c"><span class="pill p-hi">High</span></td></tr>
+    <tr><td>S3</td><td>No SSO or MFA for privileged roles</td><td>Super Admin can override decisions, export PII and mint administrators. Require OIDC SSO with MFA for staff roles.</td><td class="c"><span class="pill p-hi">High</span></td></tr>
+    <tr><td>S4</td><td>No password reset or email verification</td><td>Locked-out users depend on an administrator, and accounts can be registered with addresses the person does not control. Add token-based reset and verification.</td><td class="c"><span class="pill p-med">Medium</span></td></tr>
+    <tr><td>S5</td><td>Uploads not content-scanned</td><td>Extension and MIME checks can be bypassed by content. Add malware scanning and magic-byte checks; serve downloads with <code>Content-Disposition: attachment</code> from a separate origin.</td><td class="c"><span class="pill p-med">Medium</span></td></tr>
+    <tr><td>S6</td><td>No Content-Security-Policy or HSTS</td><td>Add a strict CSP. Iframe embeds (Figma, demos) need an explicit frame-src allow-list. Add HSTS once on HTTPS.</td><td class="c"><span class="pill p-med">Medium</span></td></tr>
+    <tr><td>S7</td><td>Applicant PII to third-party LLMs</td><td>AI screening sends application content to the configured provider. Needs a data-processing agreement, a no-training setting, PII minimisation, and disclosure in the privacy notice.</td><td class="c"><span class="pill p-med">Medium</span></td></tr>
+    <tr><td>S8</td><td>DPDP Act 2023 obligations</td><td>No consent record, retention schedule or erasure path. Required before collecting real applicant data at scale.</td><td class="c"><span class="pill p-med">Medium</span></td></tr>
+    <tr><td>S9</td><td>Public registration is open</td><td>Anyone can register a participant account. That is acceptable by design, but add CAPTCHA or throttling to <code>/register</code> before public launch.</td><td class="c"><span class="pill p-lo">Low</span></td></tr>
+    <tr><td>S10</td><td>Enquiry throttle is in-process</td><td>The per-IP lead throttle is a memory map, so it resets on restart and multiplies across instances. Move it to the <code>RateLimit</code> table.</td><td class="c"><span class="pill p-lo">Low</span></td></tr>
+    <tr><td>S11</td><td>No independent security review</td><td>Commission a penetration test against staging before the first public program at scale.</td><td class="c"><span class="pill p-med">Medium</span></td></tr>
+  </table>
+</section>
+
+<!-- ═══════════════════════════════════ 13 ═══════════════════════════════════ -->
+<section>
+  <h2><span class="num">13</span>Scalability and reliability</h2>
+  <p class="lede">The expected load is modest by web standards. A large program is around 500 applications, a few hundred participants on site and a jury of ten to twenty, with spikes at the application deadline, the submission deadline and the results announcement. A single well-provisioned instance on PostgreSQL handles this comfortably. The risks are in long-running work done inside requests, not in raw traffic.</p>
+
+  <table>
+    <thead><tr><th style="width:4%">#</th><th style="width:26%">Concern</th><th>Detail and recommendation</th><th class="c" style="width:10%">Severity</th></tr></thead>
+    <tr><td>R1</td><td>Bulk email inside the request</td><td><code>send.ts</code> loops over recipients and awaits each SMTP send. 500 recipients at about 200 ms each is around 100 seconds — beyond typical platform request timeouts, and a failure midway leaves a partial send. Move to a queue with per-recipient retries; the delivery log already supports that shape.</td><td class="c"><span class="pill p-med">Medium</span></td></tr>
+    <tr><td>R2</td><td>Bulk AI screening inline</td><td>Up to 100 sequential LLM calls in one action. Queue it, show progress, and cap concurrency per provider rate limit.</td><td class="c"><span class="pill p-med">Medium</span></td></tr>
+    <tr><td>R3</td><td>Sheet import inline</td><td>Up to 5,000 rows, one transaction each, within the request. Fine at TGGENCO scale (~200 rows); queue it beyond about 1,000.</td><td class="c"><span class="pill p-lo">Low</span></td></tr>
+    <tr><td>R4</td><td>Analytics computed on read</td><td>The analytics report (1,100+ lines) aggregates live on every view. Acceptable per program; add caching or materialised views when portfolio-wide reports grow.</td><td class="c"><span class="pill p-lo">Low</span></td></tr>
+    <tr><td>R5</td><td>Uploads through the app server</td><td>Every upload passes through a server action, so file bytes occupy the app server and are capped at the 25 MB action body limit. That cap silently undercuts the 200–500 MB allowances in the artifact registry. Use presigned direct-to-storage uploads, and align the registry limits with what the platform accepts.</td><td class="c"><span class="pill p-med">Medium</span></td></tr>
+    <tr><td>R6</td><td>Single instance, single region</td><td>No redundancy. For event days, run at least two instances behind a load balancer. That requires shared storage (R5) and DB-backed rate limits, which the sandbox already uses.</td><td class="c"><span class="pill p-med">Medium</span></td></tr>
+    <tr><td>R7</td><td>Deadline spikes</td><td>Submission locks cluster in the final minutes, and each lock runs URL health checks against teams' demo sites (4-second timeout per URL, already in place). Load-test the lock path with 100 concurrent teams before the first large program.</td><td class="c"><span class="pill p-med">Medium</span></td></tr>
+    <tr><td>R8</td><td>Backups and recovery</td><td>None today. Define RPO/RTO (suggested: RPO 15 min, RTO 2 h for event days) and rehearse a restore before the first live program.</td><td class="c"><span class="pill p-hi">High</span></td></tr>
+  </table>
+</section>
+
+<!-- ═══════════════════════════════════ 14 ═══════════════════════════════════ -->
+<section>
+  <h2><span class="num">14</span>Documentation and code drift</h2>
+  <p class="lede">The repository's own documents (<code>README.md</code>, <code>docs/ARCHITECTURE.md</code>, <code>docs/ROADMAP.md</code>, <code>docs/DATABASE.md</code>) are unusually thorough, but they have fallen behind the code in places. These are not defects in the product; they are things a new engineer would be misled by. All should be corrected when the repository is created.</p>
+
+  <table>
+    <thead><tr><th style="width:30%">Document says</th><th>Code does</th></tr></thead>
+    <tr><td>"S3-compatible in production" (README); S3 listed as the production storage driver</td><td><code>S3Adapter</code> exists but every method throws "S3 driver not implemented in this build".</td></tr>
+    <tr><td>Next.js middleware resolves the session cookie into an identity (ARCHITECTURE §1)</td><td>There is no <code>middleware.ts</code>. Each page and action calls <code>requireActor()</code>. This is safe, but every new route must remember to do it.</td></tr>
+    <tr><td>Locking creates a <code>SolutionVersion</code> (ARCHITECTURE §5)</td><td>No such model. The snapshot lives on <code>Submission.snapshotJson</code> and <code>repoCommitSha</code>.</td></tr>
+    <tr><td>Sandbox rate limiter is an in-process counter (ARCHITECTURE §7a, ROADMAP)</td><td>It is DB-backed (<code>RateLimit</code> table) and correct across instances. The enquiry throttle is the in-process one.</td></tr>
+    <tr><td>Email "queued, not sent; transport adapters are mock" (ROADMAP limitation 2)</td><td>Real SMTP delivery is implemented and sends when <code>SMTP_HOST</code> is set. The README is correct; the roadmap is stale.</td></tr>
+    <tr><td>Zoho and Slack adapters behind <code>src/server/integrations</code> (ARCHITECTURE §1)</td><td>Only <code>github.ts</code> exists.</td></tr>
+    <tr><td>Permission matrix in <code>src/server/rbac/permissions.ts</code></td><td>It is in <code>src/lib/constants/permissions.ts</code>.</td></tr>
+    <tr><td>156 tests; 7 programs; 1,022 users</td><td>173 tests (including 17 added this week for import and account administration); 8 programs; 1,023 users.</td></tr>
+  </table>
+
+  <div class="callout bad">
+    <span class="t">The most important finding in this section</span>
+    <p>The codebase is <strong>not under version control</strong>. There is no commit history, no record of who changed what, and no way to review or roll back a change. That is a bigger operational risk than any individual gap above, and it is the first thing to fix (decision D3).</p>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════ 15 ═══════════════════════════════════ -->
+<section>
+  <h2><span class="num">15</span>MVP scope</h2>
+  <p class="lede">The MVP is defined by its first real use: the TGGENCO Power Innovation Hackathon (applications open 16 October, event 20–21 November 2026, about 200 team applications and 30 teams on site). The program plan already sets a platform readiness gate on <strong>13 October</strong> with a vendor-page fallback. The MVP is therefore the smallest set of HackOps capabilities that can carry that program safely, and no more.</p>
+
+  <div class="grid2">
+    <div class="card">
+      <h4>In the MVP — HackOps carries it</h4>
+      <ul class="small">
+        <li>Public microsite and application form on a T-Hub domain over HTTPS</li>
+        <li>Applications: screening, statuses, CSV export, sheet import</li>
+        <li>Accounts: staff via Users &amp; Roles; applicants via application</li>
+        <li>Teams, solution workspace, artifacts as <strong>links</strong> (GitHub, demo URL, video URL, deck as PDF link)</li>
+        <li>Submission check and lock with commit pinning (<code>GITHUB_TOKEN</code> set)</li>
+        <li>One jury round: assignments, conflicts, scoring, fairness flags, result lock</li>
+        <li>Check-in and helpdesk on event day</li>
+        <li>Audit log, analytics and closure report</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Out of the MVP — deferred or done elsewhere</h4>
+      <ul class="small">
+        <li>Large file uploads (deferred until object storage is ready; teams link to Drive or YouTube instead)</li>
+        <li>Bulk email from HackOps (use an established provider for mass sends until a queue exists; HackOps sends individual and test messages)</li>
+        <li>Live AI screening (mock advisory off or hidden; humans screen)</li>
+        <li>Platform sandbox (TGGENCO builds in own environments)</li>
+        <li>WhatsApp/SMS, GitHub App, SSO (roadmap)</li>
+        <li>Pilot tracking (after the event, no time pressure)</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Must be true by the 13 October gate</h3>
+  <table class="compact">
+    <thead><tr><th style="width:4%">#</th><th>Condition</th><th style="width:20%">Addresses</th></tr></thead>
+    <tr><td>1</td><td>Code in a T-Hub GitHub repository; CI runs typecheck, tests and build</td><td>§14, D3</td></tr>
+    <tr><td>2</td><td>Deployed to a managed host on a T-Hub subdomain with HTTPS</td><td>D1, D9</td></tr>
+    <tr><td>3</td><td>Managed PostgreSQL with migrations, daily backup, and one restore tested</td><td>D2, R8</td></tr>
+    <tr><td>4</td><td>Empty production database: no seed accounts, no demo personas</td><td>S2</td></tr>
+    <tr><td>5</td><td>Sign-in throttling added; privileged accounts use strong unique passwords</td><td>S1</td></tr>
+    <tr><td>6</td><td>Sending domain authenticated (SPF, DKIM, DMARC); test batch lands in inbox, not spam</td><td>D5</td></tr>
+    <tr><td>7</td><td>Error tracking and an uptime check, routed to a named on-call person</td><td>D11</td></tr>
+    <tr><td>8</td><td>Privacy notice and consent checkbox on the application form</td><td>S8, D8</td></tr>
+    <tr><td>9</td><td>Full data export proven, so nothing is trapped if the fallback is used</td><td>Program plan</td></tr>
+  </table>
+  <p class="small muted">Realistically this is five to seven working days for one engineer who knows the stack. If D1–D3 are not decided by 8 October, the gate should be called as a no-go and the vendor fallback used, with HackOps run in parallel internally for jury scoring only.</p>
+</section>
+
+<!-- ═══════════════════════════════════ 16 ═══════════════════════════════════ -->
+<section>
+  <h2><span class="num">16</span>Implementation roadmap</h2>
+  <p class="lede">Four phases. Phase 0 is dated because the TGGENCO program fixes it; later phases are sized in weeks and should be dated once staffing (D12) is decided.</p>
+
+  <table>
+    <thead><tr><th style="width:17%">Phase</th><th style="width:17%">Window</th><th>Scope</th><th style="width:21%">Exit criterion</th></tr></thead>
+    <tr><td><strong>0 — Pilot readiness</strong></td><td>6 – 13 Oct 2026, then run through 21 Nov</td><td>Repository and CI · managed host and Postgres · migrations and backups · sign-in throttling · empty production DB · sending domain · error tracking and uptime · privacy notice · data export check</td><td>13 Oct gate passed; TGGENCO runs on HackOps without a Sev-1</td></tr>
+    <tr><td><strong>1 — Production foundation</strong></td><td>~6 weeks after the event</td><td>S3 storage with presigned uploads and malware scanning · job queue (email batches, AI, imports, scheduled reminders) · password reset and email verification · CSP and HSTS · structured logging · load test · documentation drift fixed · DPDP retention and erasure</td><td>Second program onboarded with no laptop-only steps</td></tr>
+    <tr><td><strong>2 — Integrations</strong></td><td>~6–8 weeks</td><td>Staff SSO with MFA · GitHub App · transactional email provider with webhooks · WhatsApp Business · live AI provider after a screening backtest on FEG data · Zoho boundary per D13</td><td>Bulk comms, verified repos and staff SSO in production</td></tr>
+    <tr><td><strong>3 — Scale &amp; productise</strong></td><td>Ongoing</td><td>Multi-instance deployment · caching for portfolio analytics · server-rendered PDF reports · drag-and-drop microsite builder · self-serve onboarding for corporate clients · penetration test and remediation</td><td>Multiple concurrent programs; external security sign-off</td></tr>
+  </table>
+
+  <h3>Suggested team</h3>
+  <p>Phase 0 and 1: one full-stack engineer (Next.js / Prisma / Postgres) with about 20% of a DevOps engineer's time for hosting, DNS, email authentication and monitoring. Phase 2 adds integration work suited to a second engineer. Product ownership stays with Corporate Innovation; technical ownership, security sign-off and on-call sit with T-Hub Tech.</p>
+</section>
+
+<!-- ═══════════════════════════════════ 17 ═══════════════════════════════════ -->
+<section class="newpage">
+  <h2><span class="num">17</span>Decisions required from T-Hub Tech</h2>
+  <p class="lede">Each decision lists a recommendation so the team can agree or replace it quickly. "By" is the latest date that keeps the TGGENCO plan intact.</p>
+
+  <table>
+    <thead><tr><th style="width:5%">#</th><th style="width:21%">Decision</th><th style="width:27%">Options</th><th>Recommendation</th><th class="c" style="width:9%">By</th></tr></thead>
+    <tr><td>D1</td><td>Hosting target</td><td>T-Hub cloud account (AWS / Azure / GCP) vs managed PaaS (e.g. Vercel, Render, Railway)</td><td>Managed container or Node platform in an Indian region inside T-Hub's existing cloud account if one exists — it keeps data residency and billing under T-Hub. PaaS if not.</td><td class="c">8 Oct</td></tr>
+    <tr><td>D2</td><td>Database</td><td>Managed Postgres (RDS / Azure DB / Cloud SQL / Neon / Supabase)</td><td>Managed Postgres in the same region and account as D1, with PITR enabled.</td><td class="c">8 Oct</td></tr>
+    <tr><td>D3</td><td>Code ownership</td><td>T-Hub GitHub org vs personal / vendor</td><td>Private repository in the T-Hub organisation, with branch protection and CI from day one.</td><td class="c">8 Oct</td></tr>
+    <tr><td>D4</td><td>Identity for staff</td><td>Local passwords vs Google Workspace OIDC vs Microsoft Entra</td><td>Whichever directory T-Hub staff already use, with MFA enforced; participants stay on email + password with throttling and reset.</td><td class="c">Phase 2</td></tr>
+    <tr><td>D5</td><td>Email provider &amp; sending domain</td><td>Workspace relay vs SES vs Resend / Postmark</td><td>A transactional provider on a dedicated subdomain (e.g. <code>mail.t-hub.co</code>) with SPF, DKIM and DMARC. Workspace relay has daily caps unsuited to bulk sends.</td><td class="c">10 Oct</td></tr>
+    <tr><td>D6</td><td>Object storage</td><td>Implement current REST driver vs adopt AWS SDK vs provider-native</td><td>Adopt the official SDK for the chosen cloud; the adapter interface stays.</td><td class="c">Phase 1</td></tr>
+    <tr><td>D7</td><td>AI provider &amp; data policy</td><td>None / Anthropic / OpenAI / Google; PII allowed or redacted</td><td>Keep AI off for TGGENCO. Then choose one provider under a DPA with no training on inputs, redact contact data, and backtest screening before use.</td><td class="c">Phase 2</td></tr>
+    <tr><td>D8</td><td>Data protection</td><td>Retention period, consent wording, erasure process, DPO sign-off</td><td>Retention of 24 months after program close for applicants not engaged further; erasure on request; consent text reviewed by Legal.</td><td class="c">13 Oct</td></tr>
+    <tr><td>D9</td><td>Domain</td><td>Subdomain of t-hub.co vs separate brand domain</td><td><code>hackops.t-hub.co</code> for the console; program microsites as paths under it.</td><td class="c">8 Oct</td></tr>
+    <tr><td>D10</td><td>Environments</td><td>Production only vs staging + production</td><td>Staging + production, with staging on anonymised or synthetic data only.</td><td class="c">Phase 0</td></tr>
+    <tr><td>D11</td><td>On-call &amp; support</td><td>Who responds during live events</td><td>A named Tech owner on call for application deadline and event days, with escalation to the program owner.</td><td class="c">13 Oct</td></tr>
+    <tr><td>D12</td><td>Staffing</td><td>Internal engineer vs contractor vs vendor</td><td>One internal or contracted full-stack engineer for Phases 0–1, reporting to T-Hub Tech for standards and to Corporate Innovation for scope.</td><td class="c">8 Oct</td></tr>
+    <tr><td>D13</td><td>Relationship to Zoho</td><td>HackOps as system of record vs Zoho Creator as system of record vs both, integrated</td><td>HackOps is the system of record for programs, applications, solutions and evaluations. Zoho Projects keeps internal task and TAT tracking, fed by a one-way activity export. Avoid two places where application status can be changed.</td><td class="c">Phase 2</td></tr>
+    <tr><td>D14</td><td>Background job infrastructure</td><td>Postgres-backed queue vs Redis queue vs cloud queue</td><td>A Postgres-backed queue first (no new infrastructure); move to Redis or a cloud queue only if volume demands it.</td><td class="c">Phase 1</td></tr>
+    <tr><td>D15</td><td>Observability stack</td><td>Sentry / Datadog / cloud-native</td><td>Error tracking plus the cloud provider's native logs and uptime checks; keep it small.</td><td class="c">13 Oct</td></tr>
+    <tr><td>D16</td><td>Security review</td><td>Internal review vs external penetration test</td><td>Internal review before TGGENCO; external test before the first program over 1,000 applicants or the first paid corporate program.</td><td class="c">Phase 3</td></tr>
+    <tr><td>D17</td><td>Licensing &amp; reuse</td><td>Internal only vs offered to clients as a product</td><td>Internal platform now. Revisit productisation after two programs have run on it.</td><td class="c">Later</td></tr>
+  </table>
+</section>
+
+<!-- ═══════════════════════════════════ A ═══════════════════════════════════ -->
+<section>
+  <h2><span class="num">A</span>Appendix</h2>
+
+  <h3>A.1 Route inventory</h3>
+  <table class="compact">
+    <thead><tr><th style="width:22%">Group</th><th>Routes</th></tr></thead>
+    <tr><td>Public</td><td><code>/</code> landing · <code>/p/[slug]</code> program microsite · <code>/jury/invitation/[token]</code> · <code>/login</code> · <code>/register</code></td></tr>
+    <tr><td>Participant</td><td><code>/my</code> · <code>/my/team</code> · <code>/my/solution</code> · <code>/my/sandbox</code> · <code>/my/mentors</code> · <code>/profile</code> · <code>/notifications</code></td></tr>
+    <tr><td>Program operations</td><td><code>/command-center</code> · <code>/programs</code> (+ new, overview, challenges, applications, teams, solutions, evaluation, resources, winners, microsite, import, edit) · <code>/intake</code> · <code>/challenges</code> · <code>/applications</code> (+ new, [id]) · <code>/participants</code> (+ new, [id], manage) · <code>/teams</code> (+ new, [id])</td></tr>
+    <tr><td>Build &amp; judge</td><td><code>/mentors</code> · <code>/mentor</code> · <code>/jury</code> · <code>/jury/queue</code> · <code>/jury/review/[teamId]</code> · <code>/resources</code> · <code>/sandbox</code> · <code>/solutions</code> · <code>/submissions</code> · <code>/evaluations</code></td></tr>
+    <tr><td>Live &amp; outcomes</td><td><code>/event-ops</code> · <code>/communications</code> · <code>/helpdesk</code> · <code>/winners</code> · <code>/pilots</code> · <code>/reports</code> · <code>/reports/analytics</code> · <code>/repository</code> · <code>/corporate</code></td></tr>
+    <tr><td>Administration</td><td><code>/admin/leads</code> · <code>/admin/organizations</code> · <code>/admin/users</code> (+ new) · <code>/admin/templates</code> · <code>/admin/integrations</code> · <code>/admin/audit</code> · <code>/admin/settings</code></td></tr>
+    <tr><td>API</td><td><code>/api/files/[...key]</code> · <code>/api/export/applications</code> · <code>/api/export/analytics</code> · <code>/api/export/report</code> · <code>/api/sandbox/v1/[...path]</code> (bearer key)</td></tr>
+  </table>
+
+  <h3>A.2 Test suite</h3>
+  <table class="compact" style="width:70%">
+    <thead><tr><th>File</th><th>Covers</th><th class="r">Tests</th></tr></thead>
+    <tr><td><code>unit.test.ts</code></td><td>Scoring, utilities, artifact registry, state machines</td><td class="r">40</td></tr>
+    <tr><td><code>sandbox.test.ts</code></td><td>Simulators, catalogue visibility, credential authority, generators</td><td class="r">30</td></tr>
+    <tr><td><code>workflow.test.ts</code></td><td>End-to-end lifecycle on the seeded dataset</td><td class="r">28</td></tr>
+    <tr><td><code>security.test.ts</code></td><td>Corporate, jury and team isolation; lock immutability; resource gating</td><td class="r">25</td></tr>
+    <tr><td><code>communications.test.ts</code></td><td>Templates, escaping, audiences, delivery log</td><td class="r">22</td></tr>
+    <tr><td><code>manage.test.ts</code></td><td>Sheet parsing and mapping, account administration rules</td><td class="r">17</td></tr>
+    <tr><td><code>intake.test.ts</code></td><td>Intake state machine, provenance, client scoping</td><td class="r">14</td></tr>
+    <tr><td colspan="2"><strong>Total</strong> — all passing on 6 Oct 2026. One sandbox determinism test was observed to fail once under the full run and pass in isolation; it should be investigated as timing-sensitive.</td><td class="r"><strong>173</strong></td></tr>
+  </table>
+
+  <h3>A.3 Configuration</h3>
+  <table class="compact">
+    <thead><tr><th style="width:24%">Variable</th><th>Purpose</th><th style="width:26%">Production value</th></tr></thead>
+    <tr><td><code>DATABASE_URL</code></td><td>Database connection</td><td>Managed Postgres URL; provider switched in schema</td></tr>
+    <tr><td><code>AUTH_SECRET</code></td><td>Session cookie signing — app refuses to start without it in production</td><td>32-byte random, from secret store</td></tr>
+    <tr><td><code>APP_URL</code></td><td>Origin used in email links</td><td>The production HTTPS origin</td></tr>
+    <tr><td><code>STORAGE_DRIVER</code>, <code>S3_*</code></td><td>File storage</td><td><code>s3</code> once implemented</td></tr>
+    <tr><td><code>SMTP_*</code>, <code>MAIL_FROM</code></td><td>Email transport</td><td>Transactional provider credentials</td></tr>
+    <tr><td><code>AI_PROVIDER</code>, provider keys</td><td>AI features</td><td><code>mock</code> until D7 is decided</td></tr>
+    <tr><td><code>GITHUB_TOKEN</code> / app credentials</td><td>Repository verification</td><td>Fine-grained read-only token, then GitHub App</td></tr>
+    <tr><td><code>SEED_PASSWORD</code></td><td>Demo seed only</td><td><strong>Never set in production</strong></td></tr>
+  </table>
+
+  <h3>A.4 Glossary</h3>
+  <table class="compact">
+    <tr><td style="width:22%"><strong>Program</strong></td><td>A hackathon or challenge with a start and end time, owned by an organisation.</td></tr>
+    <tr><td><strong>Challenge</strong></td><td>A problem statement within a program, identified by a stable code such as <code>CH01</code>.</td></tr>
+    <tr><td><strong>Problem intake</strong></td><td>A raw problem filed by a business unit before it is curated into a challenge.</td></tr>
+    <tr><td><strong>Solution</strong></td><td>A team's answer to a challenge — the primary object of the platform.</td></tr>
+    <tr><td><strong>Artifact</strong></td><td>One piece of evidence attached to a solution: a repository, demo, deck, video, CAD file, model, etc.</td></tr>
+    <tr><td><strong>Submission</strong></td><td>A versioned, lockable snapshot of a solution's artifacts and repository commit.</td></tr>
+    <tr><td><strong>Round</strong></td><td>An evaluation stage with its own weighted criteria and jury assignments.</td></tr>
+    <tr><td><strong>Sandbox</strong></td><td>Synthetic APIs and datasets matching a client's production contract, accessed with per-team keys.</td></tr>
+    <tr><td><strong>Scope</strong></td><td>The organisations, programs and teams a user is actually attached to; narrows what their role permits.</td></tr>
+  </table>
+
+  <p class="small muted" style="margin-top:6mm">End of document. Source: <code>docs/design-review/HackOps-Design-Review.html</code>. Comments and corrections to the author; this review should be re-issued after the 13 October readiness gate.</p>
+</section>
+
+</div>
+</body>
+</html>

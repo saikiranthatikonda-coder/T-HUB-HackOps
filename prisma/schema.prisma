@@ -1,0 +1,1427 @@
+// T-Hub HackOps — data model
+// Dialect note: written to the SQLite∩PostgreSQL intersection so the `provider` below is the
+// only line that changes for production. No native enums (string + Zod at the boundary), no
+// Json columns (String holding JSON, parsed in the service layer), money as integer minor units.
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ───────────────────────────── identity & access ─────────────────────────────
+
+model Organization {
+  id           String   @id @default(cuid())
+  name         String
+  slug         String   @unique
+  kind         String   @default("CORPORATE") // THUB | CORPORATE | PARTNER | ACADEMIC
+  industry     String?
+  website      String?
+  logoUrl      String?
+  about        String?
+  contactName  String?
+  contactEmail String?
+  createdAt    DateTime @default(now())
+
+  programs Program[]
+  users    User[]
+  roles    UserRole[]
+  pilots   Pilot[]
+
+  problemIntakes ProblemIntake[]
+}
+
+model User {
+  id              String    @id @default(cuid())
+  email           String    @unique
+  name            String
+  passwordHash    String
+  phone           String?
+  photoUrl        String?
+  linkedinUrl     String?
+  githubUrl       String?
+  portfolioUrl    String?
+  organizationId  String?
+  organisation    String? // free-text employer / institution for participants
+  designation     String?
+  location        String?
+  bio             String?
+  experienceYears Int?
+  education       String?
+  skills          String? // JSON array
+  technologies    String? // JSON array
+  industries      String? // JSON array
+  category        String? // STUDENT | WORKING_PROFESSIONAL | STARTUP
+  status          String    @default("ACTIVE") // ACTIVE | INVITED | SUSPENDED
+  emailVerifiedAt DateTime?
+  lastLoginAt     DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  org Organization? @relation(fields: [organizationId], references: [id])
+
+  roles                UserRole[]
+  sessions             Session[]
+  applications         Application[]
+  reviewedApplications Application[]    @relation("ApplicationReviewer")
+  teamMemberships      TeamMember[]
+  ledTeams             Team[]           @relation("TeamLead")
+  mentorProfile        MentorProfile?
+  juryProfile          JuryProfile?
+  mentorSessions       MentorSession[]
+  juryAssignments      JuryAssignment[]
+  evaluations          Evaluation[]
+  checkIns             CheckIn[]
+  ticketsRaised        Ticket[]         @relation("TicketRaiser")
+  ticketsAssigned      Ticket[]         @relation("TicketAssignee")
+  ticketComments       TicketComment[]
+  notifications        Notification[]
+  auditLogs            AuditLog[]
+  announcements        Announcement[]
+  feedback             Feedback[]
+  invitationsSent      TeamInvitation[]
+  artifactsUploaded    Artifact[]
+  lockedSubmissions    Submission[]     @relation("SubmissionLocker")
+  programsCreated      Program[]        @relation("ProgramCreator")
+  reportsGenerated     Report[]
+
+  intakesSubmitted    ProblemIntake[]  @relation("IntakeSubmitter")
+  intakesReviewed     ProblemIntake[]  @relation("IntakeReviewer")
+  sandboxKeys         SandboxKey[]     @relation("SandboxKeyOwner")
+  sandboxKeysIssued   SandboxKey[]     @relation("SandboxKeyIssuer")
+  leadsOwned          Lead[]           @relation("LeadOwner")
+  juryInvitationsSent JuryInvitation[] @relation("JuryInviter")
+  juryInvitations     JuryInvitation[] @relation("JuryInvitee")
+
+  @@index([organizationId])
+  @@index([category])
+}
+
+model UserRole {
+  id             String   @id @default(cuid())
+  userId         String
+  role           String // see src/lib/constants/roles.ts
+  organizationId String? // scope: corporate users
+  programId      String? // scope: program-level grants
+  createdAt      DateTime @default(now())
+
+  user    User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  org     Organization? @relation(fields: [organizationId], references: [id])
+  program Program?      @relation(fields: [programId], references: [id])
+
+  @@unique([userId, role, organizationId, programId])
+  @@index([userId])
+  @@index([programId])
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  token     String   @unique
+  expiresAt DateTime
+  ip        String?
+  userAgent String?
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// ───────────────────────────── programs & challenges ─────────────────────────
+
+model ProgramTemplate {
+  id            String   @id @default(cuid())
+  key           String   @unique
+  name          String
+  description   String
+  programType   String
+  durationHours Int?
+  config        String // JSON: stages, submission template, criteria, timeline, notifications
+  createdAt     DateTime @default(now())
+}
+
+model Program {
+  id                   String    @id @default(cuid())
+  slug                 String    @unique
+  name                 String
+  subtitle             String?
+  organizationId       String
+  templateKey          String?
+  type                 String // HACKATHON_24H | HACKATHON_47H | … | CORPORATE_INNOVATION
+  status               String    @default("DRAFT")
+  description          String?
+  industry             String?
+  theme                String?
+  location             String?
+  mode                 String    @default("IN_PERSON") // IN_PERSON | VIRTUAL | HYBRID
+  startAt              DateTime
+  endAt                DateTime
+  applicationStartAt   DateTime?
+  applicationEndAt     DateTime?
+  submissionDeadlineAt DateTime?
+  teamSizeMin          Int       @default(1)
+  teamSizeMax          Int       @default(5)
+  eligibility          String?
+  prizePoolMinor       Int       @default(0)
+  currency             String    @default("INR")
+  ndaRequired          Boolean   @default(false)
+  mentorRequired       Boolean   @default(true)
+  juryRequired         Boolean   @default(true)
+  // How teams are expected to build. OWN_ENVIRONMENT is the default and the common case
+  // — a team brings their own laptop, cloud account and stack, exactly as FEG ran. The
+  // platform holds the identity, the deadline, the artifacts and the evaluation either way.
+  buildMode            String    @default("OWN_ENVIRONMENT") // OWN_ENVIRONMENT | PLATFORM_SANDBOX | EITHER
+  sandboxRequired      Boolean   @default(false)
+  pilotOpportunity     Boolean   @default(false)
+  visibility           String    @default("PUBLIC") // PUBLIC | UNLISTED | PRIVATE
+  micrositeJson        String? // JSON: hero, about, faqs, sponsors, rules …
+  // ── microsite branding. A program can be white-labelled to the client without
+  // touching code: these drive the public page's palette, cover and calls to action.
+  brandPrimary         String? // #RRGGBB — the client's colour on their own page
+  brandAccent          String?
+  heroStyle            String    @default("AURORA") // AURORA | SOLID | IMAGE | GRID
+  logoUrl              String?
+  coverUrl             String?
+  videoUrl             String?
+  tagline              String?
+  ctaLabel             String?
+  ctaUrl               String?
+  contactEmail         String?
+  intakeOpen           Boolean   @default(false) // is the problem-intake front door accepting?
+  resultsLockedAt      DateTime?
+  resultsLockedById    String?
+  createdById          String?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id])
+  createdBy    User?        @relation("ProgramCreator", fields: [createdById], references: [id])
+
+  challenges        Challenge[]
+  formFields        FormField[]
+  applications      Application[]
+  teams             Team[]
+  solutions         Solution[]
+  submissions       Submission[]
+  resources         Resource[]
+  rounds            EvaluationRound[]
+  mentorAssignments MentorAssignment[]
+  mentorSessions    MentorSession[]
+  checkIns          CheckIn[]
+  opsAssets         OpsAsset[]
+  tickets           Ticket[]
+  announcements     Announcement[]
+  prizes            Prize[]
+  awards            Award[]
+  pilots            Pilot[]
+  milestones        Milestone[]
+  feedback          Feedback[]
+  reports           Report[]
+  roles             UserRole[]
+  requirements      SubmissionRequirement[]
+  auditLogs         AuditLog[]
+
+  problemIntakes    ProblemIntake[]
+  sandboxResources  SandboxResource[]
+  sandboxKeys       SandboxKey[]
+  micrositeSections MicrositeSection[]
+  faqs              FaqItem[]
+  testimonials      Testimonial[]
+  partners          Partner[]
+  leads             Lead[]
+  juryInvitations   JuryInvitation[]
+  emailDeliveries   EmailDelivery[]
+  views             ProgramView[]
+
+  @@index([organizationId])
+  @@index([status])
+  @@index([startAt])
+}
+
+model Challenge {
+  id                   String   @id @default(cuid())
+  programId            String
+  code                 String // CH01 — stable identity. The label may change; this must not.
+  name                 String
+  summary              String?
+  problemStatement     String
+  businessContext      String?
+  problemOwner         String?
+  currentState         String?
+  desiredState         String?
+  expectedSolution     String?
+  targetUser           String?
+  constraints          String?
+  techRequirements     String?
+  industry             String?
+  difficulty           String   @default("INTERMEDIATE") // BEGINNER | INTERMEDIATE | ADVANCED
+  expectedDeliverables String?
+  evaluationNotes      String?
+  availableApis        String? // JSON array
+  availableDatasets    String? // JSON array
+  pilotOpportunity     Boolean  @default(false)
+  track                String?
+  sortOrder            Int      @default(0)
+  createdAt            DateTime @default(now())
+
+  program Program @relation(fields: [programId], references: [id], onDelete: Cascade)
+
+  teams        Team[]
+  solutions    Solution[]
+  resources    Resource[]
+  preferences  ApplicationChallengePreference[]
+  requirements SubmissionRequirement[]
+  sandboxResources SandboxResource[]
+
+  @@unique([programId, code])
+  @@index([programId])
+}
+
+// ───────────────────────────── application engine ────────────────────────────
+
+model FormField {
+  id                 String  @id @default(cuid())
+  programId          String
+  key                String
+  label              String
+  type               String // TEXT | LONG_TEXT | EMAIL | PHONE | NUMBER | SELECT | MULTISELECT |
+  // RADIO | CHECKBOX | DATE | FILE | URL | LINKEDIN | GITHUB | RESUME | IMAGE
+  required           Boolean @default(false)
+  options            String? // JSON array of { value, label }
+  helpText           String?
+  placeholder        String?
+  section            String  @default("General")
+  sortOrder          Int     @default(0)
+  conditionalOnKey   String?
+  conditionalOnValue String?
+  validationJson     String?
+
+  program Program @relation(fields: [programId], references: [id], onDelete: Cascade)
+
+  @@unique([programId, key])
+  @@index([programId])
+}
+
+model Application {
+  id                String    @id @default(cuid())
+  programId         String
+  userId            String
+  // Where this application came from. The HackCulture report had a referral column with a
+  // full URL mangled into it; normalising at the boundary is why this one is a code.
+  source        String? // MICROSITE | DIRECT | REFERRAL | IMPORT
+  referralCode  String?
+  status            String    @default("DRAFT") // DRAFT | SUBMITTED | UNDER_REVIEW | ELIGIBLE |
+  // INELIGIBLE | SHORTLISTED | WAITLISTED | REJECTED | CONFIRMED | WITHDRAWN
+  category          String?
+  isTeamApplication Boolean   @default(false)
+  proposedTeamName  String?
+  proposedTeamSize  Int?
+  submittedAt       DateTime?
+  reviewedAt        DateTime?
+  reviewedById      String?
+  reviewNotes       String?
+  screeningScore    Int?
+  aiSummary         String?
+  aiFitScore        Int?
+  aiFlags           String? // JSON array
+  duplicateOfId     String?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  program    Program @relation(fields: [programId], references: [id], onDelete: Cascade)
+  user       User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  reviewedBy User?   @relation("ApplicationReviewer", fields: [reviewedById], references: [id])
+
+  answers     ApplicationAnswer[]
+  preferences ApplicationChallengePreference[]
+
+  @@unique([programId, userId])
+  @@index([programId, status])
+  @@index([userId])
+}
+
+model ApplicationAnswer {
+  id            String @id @default(cuid())
+  applicationId String
+  fieldKey      String
+  value         String
+
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  @@unique([applicationId, fieldKey])
+  @@index([applicationId])
+}
+
+model ApplicationChallengePreference {
+  id            String @id @default(cuid())
+  applicationId String
+  challengeId   String
+  rank          Int    @default(1)
+
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  challenge   Challenge   @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+
+  @@unique([applicationId, challengeId])
+  @@index([challengeId])
+}
+
+// ───────────────────────────── teams ─────────────────────────────────────────
+
+model Team {
+  id          String   @id @default(cuid())
+  programId   String
+  challengeId String?
+  name        String
+  logoUrl     String?
+  tagline     String?
+  leadUserId  String
+  status      String   @default("FORMING") // FORMING | ACTIVE | SUBMITTED | WITHDRAWN | DISQUALIFIED
+  tableNumber String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  program   Program    @relation(fields: [programId], references: [id], onDelete: Cascade)
+  challenge Challenge? @relation(fields: [challengeId], references: [id])
+  lead      User       @relation("TeamLead", fields: [leadUserId], references: [id])
+
+  members           TeamMember[]
+  invitations       TeamInvitation[]
+  solution          Solution?
+  submissions       Submission[]
+  mentorAssignments MentorAssignment[]
+  mentorSessions    MentorSession[]
+  juryAssignments   JuryAssignment[]
+  evaluations       Evaluation[]
+  awards            Award[]
+  pilots            Pilot[]
+  sandboxKeys       SandboxKey[]
+
+  @@unique([programId, name])
+  @@index([programId])
+  @@index([challengeId])
+}
+
+model TeamMember {
+  id       String   @id @default(cuid())
+  teamId   String
+  userId   String
+  role     String   @default("MEMBER") // LEAD | MEMBER
+  skillTag String?
+  joinedAt DateTime @default(now())
+
+  team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([teamId, userId])
+  @@index([userId])
+}
+
+model TeamInvitation {
+  id          String    @id @default(cuid())
+  teamId      String
+  email       String
+  invitedById String
+  status      String    @default("PENDING") // PENDING | ACCEPTED | DECLINED | EXPIRED
+  token       String    @unique
+  expiresAt   DateTime
+  createdAt   DateTime  @default(now())
+  respondedAt DateTime?
+
+  team      Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  invitedBy User @relation(fields: [invitedById], references: [id])
+
+  @@index([teamId])
+  @@index([email])
+}
+
+// ───────────────────────────── mentors ───────────────────────────────────────
+
+model MentorProfile {
+  id                String  @id @default(cuid())
+  userId            String  @unique
+  expertise         String // JSON array
+  industries        String? // JSON array
+  availability      String?
+  maxTeams          Int     @default(4)
+  rating            Float?
+  sessionsCompleted Int     @default(0)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model MentorAssignment {
+  id           String   @id @default(cuid())
+  programId    String
+  mentorUserId String
+  teamId       String
+  assignedAt   DateTime @default(now())
+  matchScore   Int?
+  matchReason  String?
+
+  program Program @relation(fields: [programId], references: [id], onDelete: Cascade)
+  team    Team    @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  @@unique([mentorUserId, teamId])
+  @@index([programId])
+  @@index([mentorUserId])
+}
+
+model MentorSession {
+  id              String   @id @default(cuid())
+  programId       String
+  mentorUserId    String
+  teamId          String
+  scheduledAt     DateTime
+  durationMins    Int      @default(30)
+  status          String   @default("SCHEDULED") // SCHEDULED | COMPLETED | NO_SHOW | CANCELLED
+  topics          String?
+  blockers        String?
+  recommendations String?
+  nextActions     String?
+  readiness       Int? // 1-10
+  createdAt       DateTime @default(now())
+
+  program Program @relation(fields: [programId], references: [id], onDelete: Cascade)
+  team    Team    @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  mentor  User    @relation(fields: [mentorUserId], references: [id])
+
+  @@index([programId])
+  @@index([teamId])
+  @@index([mentorUserId])
+}
+
+// ───────────────────────────── jury & evaluation ─────────────────────────────
+
+model JuryProfile {
+  id            String    @id @default(cuid())
+  userId        String    @unique
+  expertise     String // JSON array
+  isChair       Boolean   @default(false)
+  ndaAcceptedAt DateTime?
+  orientationAt DateTime?
+  criteriaAckAt DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model EvaluationRound {
+  id               String    @id @default(cuid())
+  programId        String
+  name             String
+  type             String    @default("JURY") // SCREENING | PROTOTYPE | TECHNICAL | JURY | CORPORATE | MENTOR
+  sequence         Int       @default(1)
+  startAt          DateTime?
+  endAt            DateTime?
+  status           String    @default("PENDING") // PENDING | OPEN | CLOSED | LOCKED
+  commentsRequired Boolean   @default(true)
+  minScore         Int?
+  advancementCount Int?
+  advancementRule  String?
+  createdAt        DateTime  @default(now())
+
+  program Program @relation(fields: [programId], references: [id], onDelete: Cascade)
+
+  criteria    EvaluationCriterion[]
+  assignments JuryAssignment[]
+  evaluations Evaluation[]
+  awards      Award[]
+  invitations JuryInvitation[]
+
+  @@index([programId])
+}
+
+model EvaluationCriterion {
+  id          String  @id @default(cuid())
+  roundId     String
+  name        String
+  description String?
+  maxScore    Int     @default(10)
+  weight      Float   @default(1)
+  sortOrder   Int     @default(0)
+
+  round  EvaluationRound @relation(fields: [roundId], references: [id], onDelete: Cascade)
+  scores Score[]
+
+  @@index([roundId])
+}
+
+model JuryAssignment {
+  id                 String    @id @default(cuid())
+  roundId            String
+  juryUserId         String
+  teamId             String
+  conflictStatus     String    @default("NONE") // NONE | POTENTIAL | CONFLICT
+  conflictReason     String?
+  conflictDeclaredAt DateTime?
+  status             String    @default("PENDING") // PENDING | IN_PROGRESS | COMPLETED | EXCLUDED
+  viewedAt           DateTime?
+  assignedAt         DateTime  @default(now())
+
+  round EvaluationRound @relation(fields: [roundId], references: [id], onDelete: Cascade)
+  team  Team            @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  jury  User            @relation(fields: [juryUserId], references: [id])
+
+  @@unique([roundId, juryUserId, teamId])
+  @@index([juryUserId])
+  @@index([teamId])
+}
+
+model Evaluation {
+  id             String    @id @default(cuid())
+  roundId        String
+  teamId         String
+  juryUserId     String
+  status         String    @default("DRAFT") // DRAFT | SUBMITTED
+  totalRaw       Float?
+  totalWeighted  Float?
+  comments       String?
+  strengths      String?
+  risks          String?
+  recommendation String? // ADVANCE | HOLD | REJECT
+  submittedAt    DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  round  EvaluationRound @relation(fields: [roundId], references: [id], onDelete: Cascade)
+  team   Team            @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  jury   User            @relation(fields: [juryUserId], references: [id])
+  scores Score[]
+
+  @@unique([roundId, teamId, juryUserId])
+  @@index([teamId])
+  @@index([juryUserId])
+}
+
+model Score {
+  id           String  @id @default(cuid())
+  evaluationId String
+  criterionId  String
+  value        Float
+  note         String?
+
+  evaluation Evaluation          @relation(fields: [evaluationId], references: [id], onDelete: Cascade)
+  criterion  EvaluationCriterion @relation(fields: [criterionId], references: [id], onDelete: Cascade)
+
+  @@unique([evaluationId, criterionId])
+}
+
+// ───────────────────────────── resources ─────────────────────────────────────
+
+model Resource {
+  id           String   @id @default(cuid())
+  programId    String
+  challengeId  String?
+  type         String // DATASET | API | API_KEY | DOCUMENTATION | SDK | GITHUB | GITLAB |
+  // AWS | AZURE | GCP | VPN | CLOUD_CREDIT | SAMPLE_CODE | TUTORIAL | DOC | OTHER
+  name         String
+  description  String?
+  url          String?
+  storageKey   String?
+  instructions String?
+  accessLevel  String   @default("CONFIRMED") // PUBLIC | APPLICANT | CONFIRMED | TEAM | MENTOR | JURY
+  isSensitive  Boolean  @default(false)
+  sortOrder    Int      @default(0)
+  createdAt    DateTime @default(now())
+
+  program   Program    @relation(fields: [programId], references: [id], onDelete: Cascade)
+  challenge Challenge? @relation(fields: [challengeId], references: [id])
+
+  @@index([programId])
+  @@index([challengeId])
+}
+
+// ───────────────────────────── solution & artifacts ──────────────────────────
+
+model Solution {
+  id                  String   @id @default(cuid())
+  teamId              String   @unique
+  programId           String
+  challengeId         String?
+  title               String
+  tagline             String?
+  solutionType        String   @default("SOFTWARE") // SOFTWARE | AI_AGENT | HARDWARE | NO_CODE | BUSINESS | RESEARCH
+  problemStatement    String?
+  solutionDescription String?
+  approach            String?
+  techStack           String? // JSON array
+  architectureNotes   String?
+  businessCase        String?
+  targetUser          String?
+  impactMetrics       String?
+  aiUsageDeclaration  String?
+  // Where this was built. On a program with no platform sandbox this is the only record
+  // of the team's environment, and a jury asking "can we run this?" starts here.
+  buildEnvironment    String? // free text: laptop, cloud account, lab bench, whose tenancy
+  hostingProvider     String? // Vercel, AWS, on-prem, none
+  runInstructions     String? // how to run it from a clean machine
+  dataSources         String? // JSON array — what data it consumes and where that came from
+  usedPlatformSandbox Boolean  @default(false)
+  status              String   @default("DRAFT") // DRAFT | IN_PROGRESS | READY | SUBMITTED | LOCKED | EVALUATED
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  team      Team       @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  program   Program    @relation(fields: [programId], references: [id], onDelete: Cascade)
+  challenge Challenge? @relation(fields: [challengeId], references: [id])
+
+  artifacts   Artifact[]
+  repository  RepositoryLink?
+  submissions Submission[]
+  pilots      Pilot[]
+
+  @@index([programId])
+  @@index([challengeId])
+}
+
+model Artifact {
+  id              String    @id @default(cuid())
+  solutionId      String
+  type            String // see src/lib/artifacts/registry.ts
+  family          String // CODE | LIVE | AI | DESIGN | HARDWARE | BUSINESS | MEDIA | DOCUMENT | OTHER
+  name            String
+  description     String?
+  url             String?
+  storageKey      String?
+  fileName        String?
+  fileSize        Int?
+  mimeType        String?
+  visibility      String    @default("PROGRAM") // TEAM | PROGRAM | JURY | PUBLIC
+  version         Int       @default(1)
+  status          String    @default("ACTIVE") // ACTIVE | REPLACED | REMOVED
+  healthStatus    String? // UNKNOWN | OK | UNREACHABLE
+  healthCheckedAt DateTime?
+  metadata        String? // JSON
+  uploadedById    String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  solution   Solution @relation(fields: [solutionId], references: [id], onDelete: Cascade)
+  uploadedBy User?    @relation(fields: [uploadedById], references: [id])
+
+  @@index([solutionId])
+  @@index([type])
+}
+
+model RepositoryLink {
+  id                  String    @id @default(cuid())
+  solutionId          String    @unique
+  provider            String    @default("GITHUB") // GITHUB | GITLAB | BITBUCKET
+  owner               String
+  name                String
+  url                 String
+  branch              String    @default("main")
+  defaultBranch       String?
+  isPrivate           Boolean   @default(false)
+  latestCommitSha     String?
+  latestCommitMessage String?
+  latestCommitAt      DateTime?
+  contributorsJson    String?
+  languagesJson       String?
+  hasReadme           Boolean   @default(false)
+  readmeExcerpt       String?
+  stars               Int       @default(0)
+  connectionMode      String    @default("MANUAL") // OAUTH | MANUAL
+  connectedAt         DateTime  @default(now())
+  syncedAt            DateTime?
+
+  solution Solution @relation(fields: [solutionId], references: [id], onDelete: Cascade)
+}
+
+// ───────────────────────────── submission engine ─────────────────────────────
+
+model SubmissionRequirement {
+  id           String  @id @default(cuid())
+  programId    String
+  challengeId  String?
+  artifactType String
+  label        String
+  description  String?
+  required     Boolean @default(true)
+  sortOrder    Int     @default(0)
+
+  program   Program    @relation(fields: [programId], references: [id], onDelete: Cascade)
+  challenge Challenge? @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+
+  @@index([programId])
+  @@index([challengeId])
+}
+
+model Milestone {
+  id          String   @id @default(cuid())
+  programId   String
+  name        String
+  description String?
+  sequence    Int      @default(1)
+  dueAt       DateTime
+  type        String   @default("SUBMISSION") // IDEA | PROTOTYPE | BETA | FINAL | SUBMISSION
+  status      String   @default("PENDING")
+
+  program     Program      @relation(fields: [programId], references: [id], onDelete: Cascade)
+  submissions Submission[]
+
+  @@index([programId])
+}
+
+model Submission {
+  id             String    @id @default(cuid())
+  solutionId     String
+  programId      String
+  teamId         String
+  milestoneId    String?
+  versionLabel   String    @default("v0.1")
+  status         String    @default("DRAFT") // DRAFT | READY | LOCKED | REOPENED | LATE
+  checkJson      String? // last submission-check result
+  snapshotJson   String? // immutable artifact manifest captured at lock time
+  repoCommitSha  String?
+  repoBranch     String?
+  submittedAt    DateTime?
+  lockedAt       DateTime?
+  lockedById     String?
+  reopenedAt     DateTime?
+  reopenedReason String?
+  createdAt      DateTime  @default(now())
+
+  solution  Solution   @relation(fields: [solutionId], references: [id], onDelete: Cascade)
+  program   Program    @relation(fields: [programId], references: [id], onDelete: Cascade)
+  team      Team       @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  milestone Milestone? @relation(fields: [milestoneId], references: [id])
+  lockedBy  User?      @relation("SubmissionLocker", fields: [lockedById], references: [id])
+
+  @@index([programId])
+  @@index([teamId])
+  @@index([status])
+}
+
+// ───────────────────────────── live event operations ─────────────────────────
+
+model CheckIn {
+  id           String    @id @default(cuid())
+  programId    String
+  userId       String
+  kind         String    @default("PARTICIPANT") // PARTICIPANT | MENTOR | JURY | VOLUNTEER | SPEAKER
+  status       String    @default("EXPECTED") // EXPECTED | CHECKED_IN | LATE | ABSENT | CHECKED_OUT
+  qrCode       String    @unique
+  method       String? // QR | MANUAL
+  checkedInAt  DateTime?
+  checkedOutAt DateTime?
+
+  program Program @relation(fields: [programId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([programId, userId])
+  @@index([programId, status])
+}
+
+model OpsAsset {
+  id          String    @id @default(cuid())
+  programId   String
+  category    String // FOOD | BED | WIFI | EQUIPMENT | ROOM | BADGE | TRANSPORT | ASSET
+  name        String
+  detail      String?
+  vendor      String?
+  quantity    Int       @default(0)
+  allocated   Int       @default(0)
+  status      String    @default("PLANNED") // PLANNED | CONFIRMED | IN_PROGRESS | DONE | ISSUE
+  scheduledAt DateTime?
+
+  program Program @relation(fields: [programId], references: [id], onDelete: Cascade)
+
+  @@index([programId, category])
+}
+
+model Ticket {
+  id           String    @id @default(cuid())
+  programId    String
+  code         String    @unique
+  raisedById   String
+  category     String // TECHNICAL | VPN | GITHUB | SUBMISSION | FOOD | VENUE | WIFI | MENTOR | OTHER
+  priority     String    @default("MEDIUM") // LOW | MEDIUM | HIGH | CRITICAL
+  subject      String
+  description  String
+  status       String    @default("OPEN") // OPEN | ASSIGNED | IN_PROGRESS | RESOLVED | CLOSED
+  assignedToId String?
+  createdAt    DateTime  @default(now())
+  resolvedAt   DateTime?
+
+  program    Program @relation(fields: [programId], references: [id], onDelete: Cascade)
+  raisedBy   User    @relation("TicketRaiser", fields: [raisedById], references: [id])
+  assignedTo User?   @relation("TicketAssignee", fields: [assignedToId], references: [id])
+
+  comments TicketComment[]
+
+  @@index([programId, status])
+}
+
+model TicketComment {
+  id        String   @id @default(cuid())
+  ticketId  String
+  authorId  String
+  body      String
+  createdAt DateTime @default(now())
+
+  ticket Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  author User   @relation(fields: [authorId], references: [id])
+
+  @@index([ticketId])
+}
+
+// ───────────────────────────── comms & notifications ─────────────────────────
+
+model Announcement {
+  id          String    @id @default(cuid())
+  programId   String
+  title       String
+  body        String
+  audience    String    @default("ALL") // ALL | PARTICIPANTS | TEAM | MENTORS | JURY | CORPORATE | OPS
+  audienceRef String?
+  channels    String    @default("PLATFORM") // CSV: PLATFORM,EMAIL,WHATSAPP,SMS
+  priority    String    @default("NORMAL") // NORMAL | IMPORTANT | CRITICAL
+  scheduledAt DateTime?
+  sentAt      DateTime?
+  createdById String
+  createdAt   DateTime  @default(now())
+
+  program   Program @relation(fields: [programId], references: [id], onDelete: Cascade)
+  createdBy User    @relation(fields: [createdById], references: [id])
+
+  deliveries EmailDelivery[]
+
+  @@index([programId])
+}
+
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String
+  type      String
+  title     String
+  body      String?
+  link      String?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt])
+}
+
+// ───────────────────────────── outcomes ──────────────────────────────────────
+
+model Prize {
+  id          String  @id @default(cuid())
+  programId   String
+  name        String
+  rank        Int?
+  amountMinor Int     @default(0)
+  currency    String  @default("INR")
+  description String?
+
+  program Program @relation(fields: [programId], references: [id], onDelete: Cascade)
+  awards  Award[]
+
+  @@index([programId])
+}
+
+model Award {
+  id           String    @id @default(cuid())
+  programId    String
+  teamId       String
+  prizeId      String?
+  roundId      String?
+  rank         Int
+  title        String // Winner | Runner-up | Special Award — …
+  finalScore   Float?
+  citation     String?
+  lockedAt     DateTime?
+  approvedById String?
+  createdAt    DateTime  @default(now())
+
+  program Program          @relation(fields: [programId], references: [id], onDelete: Cascade)
+  team    Team             @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  prize   Prize?           @relation(fields: [prizeId], references: [id])
+  round   EvaluationRound? @relation(fields: [roundId], references: [id])
+
+  @@unique([programId, teamId, title])
+  @@index([programId])
+}
+
+model Pilot {
+  id               String    @id @default(cuid())
+  solutionId       String
+  teamId           String
+  programId        String
+  organizationId   String
+  name             String
+  businessOwner    String?
+  thubOwner        String?
+  startAt          DateTime?
+  endAt            DateTime?
+  budgetMinor      Int       @default(0)
+  currency         String    @default("INR")
+  kpis             String?
+  status           String    @default("UNDER_REVIEW") // UNDER_REVIEW | PILOT_PROPOSED | APPROVED |
+  // POC | PILOT | COMMERCIAL_DISCUSSION | DEPLOYED | CLOSED
+  outcome          String?
+  roiNote          String?
+  commercialStatus String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  solution     Solution     @relation(fields: [solutionId], references: [id], onDelete: Cascade)
+  team         Team         @relation(fields: [teamId], references: [id])
+  program      Program      @relation(fields: [programId], references: [id])
+  organization Organization @relation(fields: [organizationId], references: [id])
+
+  milestones PilotMilestone[]
+
+  @@index([programId])
+  @@index([status])
+}
+
+model PilotMilestone {
+  id      String    @id @default(cuid())
+  pilotId String
+  name    String
+  dueAt   DateTime?
+  status  String    @default("PENDING")
+  notes   String?
+
+  pilot Pilot @relation(fields: [pilotId], references: [id], onDelete: Cascade)
+
+  @@index([pilotId])
+}
+
+model Feedback {
+  id          String   @id @default(cuid())
+  programId   String
+  userId      String
+  role        String
+  nps         Int?
+  ratingsJson String?
+  comments    String?
+  createdAt   DateTime @default(now())
+
+  program Program @relation(fields: [programId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([programId])
+}
+
+model Report {
+  id            String   @id @default(cuid())
+  programId     String
+  type          String   @default("CLOSURE")
+  title         String
+  payloadJson   String
+  generatedById String?
+  generatedAt   DateTime @default(now())
+
+  program     Program @relation(fields: [programId], references: [id], onDelete: Cascade)
+  generatedBy User?   @relation(fields: [generatedById], references: [id])
+
+  @@index([programId])
+}
+
+// ───────────────────────────── platform services ─────────────────────────────
+
+model AuditLog {
+  id          String   @id @default(cuid())
+  actorUserId String?
+  actorLabel  String
+  action      String
+  objectType  String
+  objectId    String?
+  programId   String?
+  summary     String?
+  oldValue    String?
+  newValue    String?
+  ip          String?
+  userAgent   String?
+  createdAt   DateTime @default(now())
+
+  actor   User?    @relation(fields: [actorUserId], references: [id])
+  program Program? @relation(fields: [programId], references: [id])
+
+  @@index([programId])
+  @@index([objectType, objectId])
+  @@index([createdAt])
+}
+
+model AIJob {
+  id            String   @id @default(cuid())
+  kind          String // APPLICATION_SCREEN | SOLUTION_SUMMARY | REPO_ANALYSIS | DECK_ANALYSIS |
+  // DEMO_ANALYSIS | TEAM_MATCH | MENTOR_MATCH | JURY_COPILOT
+  provider      String
+  model         String
+  promptVersion String
+  objectType    String
+  objectId      String
+  status        String   @default("SUCCEEDED") // QUEUED | RUNNING | SUCCEEDED | FAILED
+  resultJson    String?
+  error         String?
+  latencyMs     Int?
+  createdAt     DateTime @default(now())
+
+  @@index([objectType, objectId])
+  @@index([kind])
+}
+
+// ───────────────────────── problem intake (challenge origination) ────────────
+//
+// The front door of a program. A corporate's business units file raw problems here in
+// their own words; T-Hub curates, scores and refines them, and only then does an
+// approved intake become a Challenge with a stable code. This is deliberately a
+// separate object from Challenge: most submitted problems never become one, and the
+// ones that do need an audit trail showing how the wording changed on the way.
+
+model ProblemIntake {
+  id             String    @id @default(cuid())
+  programId      String
+  organizationId String?
+  reference      String // PI-001 — quotable in a meeting
+  title          String
+  rawProblem     String // exactly as the business unit wrote it — never edited in place
+  refinedProblem String? // the curated statement that becomes the challenge
+  submittedBy    String
+  submittedEmail String?
+  department     String?
+  businessUnit   String?
+  impactArea     String? // RELIABILITY | SAFETY | COST | REVENUE | COMPLIANCE | SUSTAINABILITY | EXPERIENCE
+  currentProcess String?
+  painPoints     String?
+  dataAvailable  String?
+  systemsTouched String?
+  successMetric  String?
+  // BigInt, not Int: an intake stating a benefit of '₹18 crore a year' is 1.8e9 paise and
+  // overflows a 32-bit column. Everywhere else in this schema money fits in Int; here it
+  // does not, because this is the one figure quoted at annual, enterprise scale.
+  annualValue    BigInt? // minor units — the prize for solving it
+  affectedUsers  Int?
+  urgency        String    @default("MEDIUM") // LOW | MEDIUM | HIGH | CRITICAL
+  feasibility    String? // LOW | MEDIUM | HIGH
+  status         String    @default("SUBMITTED") // SUBMITTED | IN_REVIEW | REFINED | APPROVED | CONVERTED | REJECTED | PARKED
+  reviewNotes    String?
+  rejectionNote  String?
+  score          Int? // curation score 0–100
+  challengeId    String? // set once converted
+  submittedById  String?
+  reviewedById   String?
+  reviewedAt     DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  program      Program       @relation(fields: [programId], references: [id], onDelete: Cascade)
+  organization Organization? @relation(fields: [organizationId], references: [id])
+  submitter    User?         @relation("IntakeSubmitter", fields: [submittedById], references: [id])
+  reviewer     User?         @relation("IntakeReviewer", fields: [reviewedById], references: [id])
+
+  @@unique([programId, reference])
+  @@index([programId])
+  @@index([status])
+}
+
+// ───────────────────────────── innovation sandbox ────────────────────────────
+//
+// Teams build wherever they like, but they cannot invent the corporate's data. The
+// sandbox is the sanctioned surface: a catalogue of APIs and datasets, credentials
+// issued per team, every call metered. The endpoints here are simulators seeded with
+// representative data — the point is that a team can integrate against the real
+// contract long before anyone hands them production access.
+
+model SandboxResource {
+  id              String   @id @default(cuid())
+  programId       String? // null = platform catalogue, available to every program
+  challengeId     String?
+  key             String   @unique // grid.load-curve — quoted in docs and in key scopes
+  name            String
+  kind            String // API | DATASET | SIMULATOR | MODEL | DOC
+  category        String
+  summary         String
+  description     String?
+  provider        String?
+  version         String   @default("v1")
+  path            String? // /api/sandbox/v1/<path> for kind=API
+  docsUrl         String?
+  authType        String   @default("API_KEY") // API_KEY | NONE
+  method          String   @default("GET")
+  queryParams     String? // JSON: [{name, type, required, description, example}]
+  // A declarative generator, so publishing a resource does not require a code change.
+  // When null, the resource falls back to a hand-written simulator keyed on its `key`.
+  generatorSpec   String? // JSON — see src/server/sandbox/spec.ts
+  sampleResponse  String? // JSON
+  fieldsJson      String? // JSON: [{name, type, unit, description}]
+  rateLimitPerMin Int      @default(60)
+  sensitivity     String   @default("INTERNAL") // OPEN | INTERNAL | RESTRICTED
+  recordCount     Int?
+  format          String? // CSV | JSON | GeoJSON | Parquet
+  sizeBytes       Int?
+  storageKey      String? // downloadable extract, served through the authorising route
+  tags            String? // JSON array
+  isActive        Boolean  @default(true)
+  sortOrder       Int      @default(0)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  program   Program?   @relation(fields: [programId], references: [id], onDelete: Cascade)
+  challenge Challenge? @relation(fields: [challengeId], references: [id])
+
+  calls SandboxCall[]
+
+  @@index([programId])
+  @@index([kind])
+}
+
+model SandboxKey {
+  id          String    @id @default(cuid())
+  programId   String
+  teamId      String?
+  userId      String?
+  label       String
+  prefix      String    @unique // hk_sbx_a1b2c3 — safe to display and to log
+  secretHash  String // scrypt. The full key is shown exactly once, at issue.
+  scopes      String // JSON array of SandboxResource.key, or ["*"]
+  status      String    @default("ACTIVE") // ACTIVE | REVOKED | EXPIRED
+  callCount   Int       @default(0)
+  lastUsedAt  DateTime?
+  expiresAt   DateTime?
+  createdById String?
+  createdAt   DateTime  @default(now())
+  revokedAt   DateTime?
+  revokedById String?
+
+  program   Program @relation(fields: [programId], references: [id], onDelete: Cascade)
+  team      Team?   @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  user      User?   @relation("SandboxKeyOwner", fields: [userId], references: [id])
+  createdBy User?   @relation("SandboxKeyIssuer", fields: [createdById], references: [id])
+
+  calls SandboxCall[]
+
+  @@index([programId])
+  @@index([teamId])
+}
+
+model SandboxCall {
+  id         String   @id @default(cuid())
+  keyId      String?
+  resourceId String
+  teamId     String?
+  method     String   @default("GET")
+  path       String
+  status     Int
+  latencyMs  Int      @default(0)
+  bytes      Int      @default(0)
+  createdAt  DateTime @default(now())
+
+  key      SandboxKey?     @relation(fields: [keyId], references: [id], onDelete: SetNull)
+  resource SandboxResource @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+
+  @@index([resourceId])
+  @@index([keyId])
+  @@index([createdAt])
+}
+
+// ───────────────────────────── microsite & marketing ─────────────────────────
+
+model MicrositeSection {
+  id        String   @id @default(cuid())
+  programId String
+  kind      String // ABOUT | STATS | TIMELINE | PRIZES | PERSONAS | RICH_TEXT | GALLERY | CTA
+  title     String?
+  subtitle  String?
+  body      String?
+  dataJson  String? // kind-specific payload, validated per kind at the boundary
+  sortOrder Int      @default(0)
+  isVisible Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  program Program @relation(fields: [programId], references: [id], onDelete: Cascade)
+
+  @@index([programId])
+}
+
+model FaqItem {
+  id          String   @id @default(cuid())
+  programId   String? // null = platform-wide FAQ
+  audience    String   @default("GENERAL") // GENERAL | ORGANISER | PARTICIPANT | JURY | CORPORATE
+  category    String?
+  question    String
+  answer      String
+  sortOrder   Int      @default(0)
+  isPublished Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  program Program? @relation(fields: [programId], references: [id], onDelete: Cascade)
+
+  @@index([programId])
+  @@index([audience])
+}
+
+model Testimonial {
+  id          String   @id @default(cuid())
+  programId   String?
+  quote       String
+  authorName  String
+  authorRole  String?
+  authorOrg   String?
+  photoUrl    String?
+  sortOrder   Int      @default(0)
+  isPublished Boolean  @default(true)
+  createdAt   DateTime @default(now())
+
+  program Program? @relation(fields: [programId], references: [id], onDelete: Cascade)
+
+  @@index([programId])
+}
+
+model Partner {
+  id        String   @id @default(cuid())
+  programId String?
+  name      String
+  kind      String   @default("SPONSOR") // SPONSOR | PARTNER | CLIENT | ACADEMIC | TECHNOLOGY
+  tier      String? // TITLE | GOLD | SILVER | COMMUNITY
+  logoUrl   String?
+  website   String?
+  blurb     String?
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+
+  program Program? @relation(fields: [programId], references: [id], onDelete: Cascade)
+
+  @@index([programId])
+}
+
+model Lead {
+  id           String   @id @default(cuid())
+  kind         String   @default("HOST_ENQUIRY") // HOST_ENQUIRY | DEMO_CALL | PARTNERSHIP | SUBSCRIBE
+  name         String
+  email        String
+  phone        String?
+  organisation String?
+  designation  String?
+  audience     String? // CORPORATE | STARTUP | ACADEMIC | GOVERNMENT
+  interest     String? // what they want to run
+  timeline     String?
+  message      String?
+  programId    String?
+  source       String   @default("LANDING") // LANDING | MICROSITE | CONSOLE
+  status       String   @default("NEW") // NEW | CONTACTED | QUALIFIED | WON | ARCHIVED
+  ownerId      String?
+  notes        String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  program Program? @relation(fields: [programId], references: [id], onDelete: SetNull)
+  owner   User?    @relation("LeadOwner", fields: [ownerId], references: [id])
+
+  @@index([status])
+  @@index([createdAt])
+}
+
+// ───────────────────────────── jury onboarding ───────────────────────────────
+//
+// A juror is usually an outsider — a corporate VP, an investor, a professor. They are
+// invited before they have an account, and the invitation carries the conflict
+// declaration, so nobody is ever assigned to score before they have declared one.
+
+// ───────────────────────────── email delivery ────────────────────────────────
+//
+// Every message the platform attempts is recorded here, sent or not. A delivery row with
+// status SKIPPED_NO_TRANSPORT is the honest answer to "did they get the email?" — and it
+// is why the Communications screen can never imply a send that did not happen.
+
+model EmailDelivery {
+  id             String    @id @default(cuid())
+  programId      String?
+  announcementId String?
+  template       String
+  toEmail        String
+  toName         String?
+  toUserId       String?
+  subject        String
+  status         String    @default("QUEUED") // QUEUED | SENT | FAILED | SKIPPED_NO_TRANSPORT
+  transport      String    @default("console") // smtp | console
+  messageId      String?
+  error          String?
+  sentAt         DateTime?
+  createdById    String?
+  createdAt      DateTime  @default(now())
+
+  program      Program?      @relation(fields: [programId], references: [id], onDelete: Cascade)
+  announcement Announcement? @relation(fields: [announcementId], references: [id], onDelete: SetNull)
+
+  @@index([programId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+// ───────────────────────────── shared rate limiting ──────────────────────────
+//
+// A counter in the database rather than in process memory. It is slower than a Map and
+// that is the trade: the sandbox limit has to mean the same thing whether one instance
+// is serving or four are, and an in-process counter silently multiplies the real limit
+// by the instance count.
+
+// ───────────────────────────── microsite analytics ───────────────────────────
+//
+// Aggregated on write rather than stored per hit: a row per program per day per source.
+// That is enough for the conversion and referral reporting a post-event deck needs, and
+// it stores no IP, no user agent and nothing that could identify a visitor.
+
+model ProgramView {
+  id        String   @id @default(cuid())
+  programId String
+  day       String // YYYY-MM-DD in IST, so a day means the day the event was in
+  source    String   @default("direct") // normalised ?ref= value
+  count     Int      @default(0)
+  updatedAt DateTime @updatedAt
+
+  program Program @relation(fields: [programId], references: [id], onDelete: Cascade)
+
+  @@unique([programId, day, source])
+  @@index([programId])
+}
+
+model RateLimit {
+  key        String   @id // "sandbox:<keyId>" — namespaced so other callers can share the table
+  count      Int      @default(0)
+  windowEnds DateTime
+  updatedAt  DateTime @updatedAt
+
+  @@index([windowEnds])
+}
+
+model JuryInvitation {
+  id           String    @id @default(cuid())
+  programId    String
+  roundId      String?
+  email        String
+  name         String
+  organisation String?
+  designation  String?
+  expertise    String? // JSON array
+  token        String    @unique
+  status       String    @default("PENDING") // PENDING | ACCEPTED | DECLINED | EXPIRED | REVOKED
+  message      String?
+  conflictNote String? // declared on acceptance
+  invitedById  String?
+  userId       String?
+  expiresAt    DateTime
+  respondedAt  DateTime?
+  createdAt    DateTime  @default(now())
+
+  program   Program          @relation(fields: [programId], references: [id], onDelete: Cascade)
+  round     EvaluationRound? @relation(fields: [roundId], references: [id], onDelete: SetNull)
+  invitedBy User?            @relation("JuryInviter", fields: [invitedById], references: [id])
+  user      User?            @relation("JuryInvitee", fields: [userId], references: [id])
+
+  @@unique([programId, email])
+  @@index([programId])
+  @@index([status])
+}

@@ -1,0 +1,41 @@
+node_modules/
+.next/
+out/
+build/
+dist/
+
+# generated Prisma client
+src/generated/
+
+# local database
+*.db
+*.db-journal
+prisma/*.db
+prisma/*.db-journal
+
+# local object storage
+.storage/
+
+# environment
+.env
+.env.local
+.env*.local
+
+# portable toolchain (machine-specific Node install)
+.toolchain/
+
+# misc
+.DS_Store
+*.pem
+npm-debug.log*
+.vercel
+*.tsbuildinfo
+next-env.d.ts
+
+# local-only credentials and backups from sharing setup
+.share-admin-credentials.txt
+.env.backup-*
+prisma/dev.backup-*.db
+
+# local tooling config
+.claude/

@@ -1,0 +1,557 @@
+@import 'tailwindcss';
+
+/*
+ * T-Hub HackOps — "Aurora" design system
+ * ══════════════════════════════════════════════════════════════════════════════
+ *
+ * A LIGHT, dimensional system. One token set drives both surfaces:
+ *   • Console  — light command centre. Dense, data-first, elevated cards on a cool ground.
+ *   • Public   — microsite. Editorial, generous, gradient-forward.
+ *
+ * Two accents, two jobs, never swapped:
+ *   • brand (iris → azure)  — identity, navigation, structure, the gradient language.
+ *   • signal (T-Hub orange) — the live state, the primary action, the one number
+ *                             that matters. Deliberately scarce.
+ *
+ * ── On the `ink` ramp ────────────────────────────────────────────────────────
+ * The ramp is named by ROLE, not by lightness: low numbers are always *text*, high
+ * numbers are always *surface*. That is why flipping the product from a dark console
+ * to a light one is a change to these thirteen values and nothing else — every
+ * `text-ink-100` stays the strong text colour and every `bg-ink-850` stays the panel.
+ *
+ * ── On depth ─────────────────────────────────────────────────────────────────
+ * Elevation is spec'd, not sprinkled. Four steps, each a two-shadow pair (a tight
+ * contact shadow plus a wide ambient one) tinted with the ground's blue rather than
+ * pure black, because a neutral-black shadow on a cool ground reads as dirt.
+ */
+
+@theme {
+  /* ── ink: text → surface, light mode ────────────────────────────────────── */
+  --color-ink-950: #f1f4fb; /* app ground            */
+  --color-ink-900: #f7f9fd; /* raised ground / bars  */
+  --color-ink-850: #ffffff; /* panel                 */
+  --color-ink-800: #f4f7fd; /* panel hover / inset   */
+  --color-ink-750: #eef2fa; /* subtle fill           */
+  --color-ink-700: #e3e9f5; /* hairline border       */
+  --color-ink-600: #d2daec; /* strong border / ring  */
+  --color-ink-500: #a3adc7; /* icon, disabled        */
+  --color-ink-400: #68738f; /* muted text            */
+  --color-ink-300: #505b76; /* secondary text        */
+  --color-ink-200: #333d55; /* body text             */
+  --color-ink-100: #1a2338; /* strong text           */
+  --color-ink-50: #0c1425; /* headings              */
+
+  /* ── paper surfaces (public microsite) ──────────────────────────────────── */
+  --color-paper-50: #ffffff;
+  --color-paper-100: #fbfcfe;
+  --color-paper-200: #f4f6fc;
+  --color-paper-300: #e7ecf7;
+  --color-paper-400: #d4dcee;
+
+  /* ── brand: iris ────────────────────────────────────────────────────────── */
+  --color-brand-50: #f2f2ff;
+  --color-brand-100: #e8e7ff;
+  --color-brand-200: #d3d1ff;
+  --color-brand-300: #b3aeff;
+  --color-brand-400: #8f83ff;
+  --color-brand-500: #6d55f5;
+  --color-brand-600: #5a3ce6;
+  --color-brand-700: #4b2ec8;
+  --color-brand-800: #3e29a2;
+  --color-brand-900: #352680;
+  --color-brand-950: #20154f;
+
+  /* ── accent: azure (the far end of every gradient) ──────────────────────── */
+  --color-azure-300: #7cc4fd;
+  --color-azure-400: #3ba6fb;
+  --color-azure-500: #1189ea;
+  --color-azure-600: #036cc7;
+
+  /* ── signal: T-Hub orange (live state + primary action) ─────────────────── */
+  --color-signal-50: #fff4ed;
+  --color-signal-100: #ffe6d5;
+  --color-signal-200: #ffc8a9;
+  --color-signal-300: #ffa172;
+  --color-signal-400: #ff7038;
+  --color-signal-500: #ff5a1f;
+  --color-signal-600: #f03e00;
+  --color-signal-700: #c72d02;
+  --color-signal-800: #9e250b;
+  --color-signal-900: #7f230c;
+
+  /* ── categorical series palette ─────────────────────────────────────────
+   * Eight fixed hues in a fixed order — the order IS the colourblind-safety
+   * mechanism, so slots are assigned in sequence and never cycled or reordered.
+   * Re-stepped for the LIGHT panel surface (#ffffff) when the console moved off
+   * dark, and re-validated as a set rather than eyeballed: OKLCH L 0.43–0.77,
+   * chroma ≥ 0.10, worst adjacent CVD ΔE 9.1, normal-vision ΔE 19.6.
+   *
+   * Three slots (aqua, yellow, magenta) sit below 3:1 against white, so the
+   * relief rule applies and every chart using them ships direct labels or the
+   * table view — see ChartCard, which always offers both.
+   *
+   * Scatter / small-multiple forms use the first THREE slots only (those clear
+   * the all-pairs floors: CVD ΔE 9.2, normal-vision ΔE 24.0); beyond three,
+   * series fold into "Other" or facet.
+   */
+  --color-series-1: #2a78d6; /* blue    */
+  --color-series-2: #eb6834; /* orange  */
+  --color-series-3: #1baf7a; /* aqua    */
+  --color-series-4: #eda100; /* yellow  */
+  --color-series-5: #e87ba4; /* magenta */
+  --color-series-6: #008300; /* green   */
+  --color-series-7: #4a3aa7; /* violet  */
+  --color-series-8: #e34948; /* red     */
+
+  /* Sequential ramp (continuous magnitude) — one hue, light → dark.
+   * Ordinal use (discrete ordered stages) starts no lighter than step 250. */
+  --color-seq-100: #cde2fb;
+  --color-seq-250: #86b6ef;
+  --color-seq-400: #3987e5;
+  --color-seq-500: #256abf;
+  --color-seq-600: #184f95;
+  --color-seq-700: #0d366b;
+
+  /* Diverging pair — warm/cool poles with a NEUTRAL grey midpoint (never a hue). */
+  --color-div-neg: #2a78d6;
+  --color-div-mid: #f0efec;
+  --color-div-pos: #e34948;
+
+  /* ── status (reserved — never reused as a series colour) ────────────────── */
+  --color-ok: #0f8a5f;
+  --color-warn: #b87700;
+  --color-bad: #d63b3a;
+  --color-info: #2a78d6;
+
+  /* ── type ───────────────────────────────────────────────────────────────── */
+  --font-sans:
+    var(--font-inter), ui-sans-serif, system-ui, 'Segoe UI Variable Text', 'Segoe UI',
+    Roboto, Helvetica, Arial, sans-serif;
+  --font-mono:
+    var(--font-mono-face), ui-monospace, 'Cascadia Mono', 'Segoe UI Mono', Consolas,
+    'Liberation Mono', monospace;
+
+  /* ── motion ─────────────────────────────────────────────────────────────── */
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* ── elevation ──────────────────────────────────────────────────────────── */
+  --shadow-e1: 0 1px 2px rgba(16, 26, 56, 0.05), 0 1px 3px rgba(16, 26, 56, 0.04);
+  --shadow-e2: 0 2px 4px rgba(16, 26, 56, 0.05), 0 6px 16px -4px rgba(16, 26, 56, 0.08);
+  --shadow-e3: 0 4px 8px rgba(16, 26, 56, 0.06), 0 16px 32px -8px rgba(16, 26, 56, 0.12);
+  --shadow-e4: 0 8px 16px rgba(16, 26, 56, 0.07), 0 32px 64px -16px rgba(16, 26, 56, 0.18);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-ink-700);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+    color-scheme: light;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    background: var(--color-ink-950);
+    color: var(--color-ink-100);
+  }
+
+  /* Tabular figures everywhere a number is compared against another number. */
+  .tnum,
+  table td,
+  table th {
+    font-variant-numeric: tabular-nums;
+  }
+
+  ::selection {
+    background: var(--color-brand-500);
+    color: #fff;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  .console-scope ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  .console-scope ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .console-scope ::-webkit-scrollbar-thumb {
+    background: var(--color-ink-600);
+    border: 2px solid transparent;
+    background-clip: content-box;
+    border-radius: 999px;
+  }
+  .console-scope ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-ink-500);
+    background-clip: content-box;
+  }
+}
+
+@layer components {
+  /* ── containers ─────────────────────────────────────────────────────────── */
+
+  /*
+   * A panel is the base container of the console. On a light ground a hairline
+   * alone disappears, so a panel is defined by elevation first and border second.
+   */
+  .panel {
+    background: var(--color-ink-850);
+    border: 1px solid var(--color-ink-700);
+    border-radius: 0.875rem;
+    box-shadow: var(--shadow-e1);
+  }
+
+  .panel-raised {
+    background: var(--color-ink-850);
+    border: 1px solid var(--color-ink-600);
+    border-radius: 0.875rem;
+    box-shadow: var(--shadow-e2);
+  }
+
+  /*
+   * A lifting card. The transform is 3px — enough to read as "this responds",
+   * small enough that a grid of twelve does not feel like a trampoline.
+   */
+  .card-3d {
+    position: relative;
+    background: var(--color-ink-850);
+    border: 1px solid var(--color-ink-700);
+    border-radius: 1rem;
+    box-shadow: var(--shadow-e1);
+    transition:
+      transform 0.28s var(--ease-out-quint),
+      box-shadow 0.28s var(--ease-out-quint),
+      border-color 0.28s var(--ease-out-quint);
+  }
+  .card-3d:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-e3);
+    border-color: var(--color-brand-200);
+  }
+
+  /* Frosted layer for anything that floats over the aurora. */
+  .glass {
+    background: rgba(255, 255, 255, 0.72);
+    backdrop-filter: blur(16px) saturate(180%);
+    -webkit-backdrop-filter: blur(16px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    box-shadow:
+      var(--shadow-e2),
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.9);
+  }
+
+  .glass-dark {
+    background: rgba(18, 16, 48, 0.42);
+    backdrop-filter: blur(16px) saturate(160%);
+    -webkit-backdrop-filter: blur(16px) saturate(160%);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.14);
+  }
+
+  /*
+   * A gradient hairline. Painted as a mask rather than a border-image so the
+   * radius is respected and the fill underneath stays whatever it wants to be.
+   */
+  .grad-ring {
+    position: relative;
+  }
+  .grad-ring::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(
+      135deg,
+      var(--color-brand-400),
+      var(--color-azure-400) 45%,
+      var(--color-signal-400)
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+
+  /* ── grounds ────────────────────────────────────────────────────────────── */
+
+  /* The aurora: three drifting colour fields over a cool ground. */
+  .aurora {
+    position: relative;
+    isolation: isolate;
+    background:
+      radial-gradient(60rem 30rem at 12% -10%, rgba(109, 85, 245, 0.22), transparent 60%),
+      radial-gradient(48rem 28rem at 92% 4%, rgba(59, 166, 251, 0.2), transparent 62%),
+      radial-gradient(40rem 26rem at 62% 96%, rgba(255, 90, 31, 0.13), transparent 64%),
+      linear-gradient(180deg, #fbfcff 0%, var(--color-ink-950) 100%);
+  }
+
+  .aurora-deep {
+    position: relative;
+    isolation: isolate;
+    background:
+      radial-gradient(52rem 32rem at 8% 0%, rgba(143, 131, 255, 0.5), transparent 58%),
+      radial-gradient(46rem 30rem at 96% 10%, rgba(59, 166, 251, 0.42), transparent 60%),
+      radial-gradient(38rem 28rem at 70% 104%, rgba(255, 112, 56, 0.34), transparent 62%),
+      linear-gradient(135deg, #2a1d6b 0%, #241a5e 42%, #16123c 100%);
+  }
+
+  /* Hairline grid used behind heroes and section headers. */
+  .grid-veil {
+    background-image:
+      linear-gradient(to right, rgba(12, 20, 37, 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(12, 20, 37, 0.045) 1px, transparent 1px);
+    background-size: 56px 56px;
+  }
+
+  .grid-veil-light {
+    background-image:
+      linear-gradient(to right, rgba(255, 255, 255, 0.07) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+    background-size: 56px 56px;
+  }
+
+  /* Perspective floor — the "innovation grid" receding under a hero. */
+  .grid-floor {
+    background-image:
+      linear-gradient(to right, rgba(255, 255, 255, 0.14) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.14) 1px, transparent 1px);
+    background-size: 44px 44px;
+    transform: perspective(28rem) rotateX(62deg);
+    transform-origin: bottom center;
+    mask-image: linear-gradient(to top, #000 0%, transparent 78%);
+    -webkit-mask-image: linear-gradient(to top, #000 0%, transparent 78%);
+  }
+
+  /* Fine luminance noise. Kills banding on the large gradient fields. */
+  .grain::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.4;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.42'/%3E%3C/svg%3E");
+  }
+
+  /* ── type treatments ────────────────────────────────────────────────────── */
+
+  .text-gradient {
+    background: linear-gradient(
+      108deg,
+      var(--color-brand-600) 0%,
+      var(--color-brand-500) 30%,
+      var(--color-azure-500) 62%,
+      var(--color-signal-500) 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  /* ── marks ──────────────────────────────────────────────────────────────── */
+
+  /* A raised icon chip — the repeating "object" unit across the product. */
+  .chip-3d {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.75rem;
+    background: linear-gradient(160deg, var(--color-brand-500), var(--color-brand-700));
+    color: #fff;
+    box-shadow:
+      0 6px 14px -4px rgba(90, 60, 230, 0.5),
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.34);
+  }
+
+  .chip-3d-signal {
+    background: linear-gradient(160deg, var(--color-signal-400), var(--color-signal-600));
+    box-shadow:
+      0 6px 14px -4px rgba(240, 62, 0, 0.44),
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.34);
+  }
+
+  /*
+   * The primary action fill. One gradient, one place — so every primary button
+   * in the product is literally the same paint, and a change here changes all.
+   */
+  .grad-primary {
+    background: linear-gradient(135deg, var(--color-brand-500) 0%, var(--color-brand-600) 48%, var(--color-azure-600) 100%);
+    color: #fff;
+    box-shadow:
+      0 1px 2px rgba(32, 21, 79, 0.24),
+      0 8px 20px -8px rgba(90, 60, 230, 0.55),
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.26);
+  }
+  .grad-primary:hover {
+    background: linear-gradient(135deg, var(--color-brand-400) 0%, var(--color-brand-500) 48%, var(--color-azure-500) 100%);
+  }
+  .grad-primary:disabled {
+    box-shadow: none;
+    opacity: 0.55;
+  }
+
+  /* The scarce one: live state and irreversible actions only. */
+  .grad-signal {
+    background: linear-gradient(135deg, var(--color-signal-400) 0%, var(--color-signal-600) 100%);
+    color: #fff;
+    box-shadow:
+      0 1px 2px rgba(127, 35, 12, 0.22),
+      0 8px 20px -8px rgba(240, 62, 0, 0.5),
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.26);
+  }
+
+  /* Light sweep across a primary button on hover. */
+  .shine {
+    position: relative;
+    overflow: hidden;
+  }
+  .shine::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -60%;
+    width: 42%;
+    background: linear-gradient(
+      100deg,
+      transparent,
+      rgba(255, 255, 255, 0.42),
+      transparent
+    );
+    transform: skewX(-18deg);
+    transition: left 0.62s var(--ease-out-quint);
+    pointer-events: none;
+  }
+  .shine:hover::after {
+    left: 130%;
+  }
+
+  /* Sparkline / meter track */
+  .meter {
+    background: var(--color-ink-750);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  /* ── motion ─────────────────────────────────────────────────────────────── */
+
+  @keyframes pulse-ring {
+    0% {
+      box-shadow: 0 0 0 0 rgba(255, 90, 31, 0.45);
+    }
+    70% {
+      box-shadow: 0 0 0 7px rgba(255, 90, 31, 0);
+    }
+    100% {
+      box-shadow: 0 0 0 0 rgba(255, 90, 31, 0);
+    }
+  }
+  .pulse-live {
+    animation: pulse-ring 2.4s cubic-bezier(0.66, 0, 0, 1) infinite;
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  .rise {
+    animation: rise 0.36s var(--ease-out-quint) both;
+  }
+
+  @keyframes drift {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+    50% {
+      transform: translate3d(2.5%, -3.5%, 0) scale(1.06);
+    }
+  }
+  .drift {
+    animation: drift 18s ease-in-out infinite;
+  }
+  .drift-slow {
+    animation: drift 26s ease-in-out infinite reverse;
+  }
+
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  .marquee {
+    animation: marquee 38s linear infinite;
+  }
+  .marquee-host:hover .marquee {
+    animation-play-state: paused;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .card-3d:hover {
+    transform: none;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+  .panel,
+  .panel-raised,
+  .card-3d {
+    border-color: #ccc !important;
+    background: #fff !important;
+    box-shadow: none !important;
+  }
+  .aurora,
+  .aurora-deep {
+    background: #fff !important;
+  }
+}
