@@ -268,14 +268,3 @@ A suggested sequence only. The BE team owns the schedule.
 | **3. Live cohort** | One full program run on the app by a team member other than the builder; portal for participants and clients if needed | Program run end to end on Zoho |
 
 **UAT script:** replay a completed program (for example TGGENCO) through the app. Confirm the teams, check in, run the challenges and a jury round, lock results, create awards, pay prizes, record outcomes and NPS. Every number on the post-event dashboard should match the program's own records.
-
----
-
-## 10. Questions for the BE team
-
-1. Which Zoho plan and licences are available (Creator, Analytics, Sign, Survey, ZeptoMail, WorkDrive, CRM, Desk), and what are the record, file-size and Deluge execution limits on that plan?
-2. Is there an existing sending domain for transactional email, with SPF, DKIM and DMARC already configured?
-3. Should jurors and mentors get Creator logins, or work through Zoho Forms and portal links?
-4. Where should KYC data (PAN, bank details) live? Does Finance already hold it in another Zoho app?
-5. Is Zoho Projects the agreed home for stage TAT tracking, or should Creator report TAT itself?
-6. Who owns the app after go-live — BE for configuration, Corporate Innovation for process?
