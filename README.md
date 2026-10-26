@@ -76,6 +76,10 @@ Every seeded account uses the password **`hackops`**. The sign-in page also has 
 persona switching (development only), because the role model is only meaningful if you can
 see it from both sides.
 
+> **On the shared live link** (production build), one-click switching is off and only the nine
+> accounts in the table below can sign in, each with the password above. The other seeded
+> accounts are disabled there. Data on the live link is synthetic and may be reset.
+
 | Account | Role | What it demonstrates |
 |---|---|---|
 | `admin@t-hub.co` | Super Admin | Command Center, audit log, settings |
