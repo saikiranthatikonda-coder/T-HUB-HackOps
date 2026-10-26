@@ -256,18 +256,18 @@ The prototype's Command Center (`/command-center`) and Analytics (`/reports/anal
 
 ---
 
-## 9. Delivery plan
+## 9. Suggested build order
 
-Aligned to the OKR checkpoints: Zoho Creator configured by the end of Q3 (31 Dec 2026), and a live cohort in Q4 run independently by another team member.
+A suggested sequence only. The BE team owns the schedule.
 
-| Phase | Window | Scope | Done when |
-|---|---|---|---|
-| **0. Review** | by 7 Nov 2026 | BE team reviews this repo, the live link and the blueprint; confirms Zoho licences and plan limits; agrees the field list | Signed-off form list and role matrix |
-| **1. Core build** | Nov – mid-Dec 2026 | Masters, stages 7–10, roles, email templates, check-in, scoring, result lock | UAT passed on TGGENCO (20–21 Nov) data |
-| **2. Post-event + dashboards** | mid – end Dec 2026 | Stages 11–13, Zoho Sign, Survey, CRM sync, Analytics dashboards | **Zoho Creator configuration complete (Q3 checkpoint)** |
-| **3. Live cohort** | Jan – Mar 2027 | One full program run on the app by a team member other than the builder; portal for participants and clients if needed | **Live cohort run independently (Q4 checkpoint)** |
+| Phase | Scope | Done when |
+|---|---|---|
+| **0. Review** | Review this repo, the live link and the blueprint; confirm Zoho licences and plan limits; agree the field list | Signed-off form list and role matrix |
+| **1. Core build** | Masters, stages 7–10, roles, email templates, check-in, scoring, result lock | UAT passed on a real program's data |
+| **2. Post-event + dashboards** | Stages 11–13, Zoho Sign, Survey, CRM sync, Analytics dashboards | All seven stages configured |
+| **3. Live cohort** | One full program run on the app by a team member other than the builder; portal for participants and clients if needed | Program run end to end on Zoho |
 
-**UAT script:** replay the TGGENCO program through the app. Confirm 30 teams, check in, run 3 challenges and one jury round, lock results, create awards, pay prizes, record outcomes and NPS. Every number on the post-event dashboard should match the program's own records.
+**UAT script:** replay a completed program (for example TGGENCO) through the app. Confirm the teams, check in, run the challenges and a jury round, lock results, create awards, pay prizes, record outcomes and NPS. Every number on the post-event dashboard should match the program's own records.
 
 ---
 
