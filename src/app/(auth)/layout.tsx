@@ -17,7 +17,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         </header>
         <main className="flex flex-1 items-center justify-center py-10">{children}</main>
         <footer className="text-center text-[12px] text-ink-600">
-          T-Hub HackOps — Build Anywhere. Submit Everything. Evaluate in One Place.
+          T-Hub Challenges — real problems from India’s companies, solved by its boldest builders.
         </footer>
       </div>
     </div>

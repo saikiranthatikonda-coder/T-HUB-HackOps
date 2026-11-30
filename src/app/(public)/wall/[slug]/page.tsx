@@ -97,8 +97,8 @@ export default async function ChallengeWallPage({ params }: { params: Promise<{ 
         <header className="flex flex-wrap items-end justify-between gap-6">
           <div>
             <div className="mb-3 flex items-center gap-3 text-[13px] font-semibold tracking-[0.18em] text-white/70 uppercase">
-              <LogoMark size={26} id="wl" />
-              T-Hub × {event.name}
+              <LogoMark size={44} surface="dark" />
+              × {event.name}
             </div>
             <h1 className="text-4xl leading-none font-semibold tracking-tight sm:text-6xl">
               Challenge{' '}

@@ -16,12 +16,12 @@ const mono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: 'T-Hub HackOps',
-    template: '%s · T-Hub HackOps',
+    default: 'T-Hub Challenges',
+    template: '%s · T-Hub Challenges',
   },
   description:
     'The operating system for corporate hackathons and innovation challenges. Build anywhere. Submit everything. Evaluate in one place.',
-  applicationName: 'T-Hub HackOps',
+  applicationName: 'T-Hub Challenges',
   robots: { index: false, follow: false },
 }
 

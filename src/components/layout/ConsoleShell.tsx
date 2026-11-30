@@ -98,7 +98,7 @@ export function ConsoleShell({
           </button>
 
           <div className="hidden text-[12px] text-ink-500 lg:block">
-            Build Anywhere. Submit Everything. Evaluate in One Place.
+            Open innovation challenges, run end to end by T-Hub.
           </div>
 
           <div className="ml-auto flex items-center gap-1.5">

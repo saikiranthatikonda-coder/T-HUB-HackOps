@@ -13,10 +13,9 @@ export function SiteHeader({ signedIn, home, dark = false }: { signedIn: boolean
     >
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
         <Link href="/" className="flex items-center gap-2.5">
-          <LogoMark size={28} id="site" />
-          <span className={`text-[15px] font-semibold tracking-tight ${dark ? 'text-white' : 'text-ink-50'}`}>
-            T-Hub <span className="text-gradient">Challenges</span>
-          </span>
+          <LogoMark size={40} surface={dark ? 'dark' : 'light'} />
+          <span className={`h-6 w-px ${dark ? 'bg-white/25' : 'bg-ink-600'}`} aria-hidden />
+          <span className={`text-[15px] font-semibold tracking-tight ${dark ? 'text-white' : 'text-ink-50'}`}>Challenges</span>
         </Link>
         <nav className="flex items-center gap-1 text-[13.5px]">
           <Link href="/explore" className={`hidden rounded-lg px-3 py-2 sm:block ${text}`}>Challenges</Link>
@@ -46,8 +45,9 @@ export function SiteFooter() {
       <div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:grid-cols-[1.4fr_1fr_1fr] sm:px-6">
         <div>
           <div className="flex items-center gap-2.5">
-            <LogoMark size={26} id="sf" />
-            <span className="text-[15px] font-semibold text-white">T-Hub Challenges</span>
+            <LogoMark size={44} surface="dark" />
+            <span className="h-6 w-px bg-white/25" aria-hidden />
+            <span className="text-[15px] font-semibold text-white">Challenges</span>
           </div>
           <p className="mt-3 max-w-sm text-[13px] leading-relaxed">
             Where India’s companies bring real problems and its boldest builders solve them — run end to end by T-Hub, Hyderabad.

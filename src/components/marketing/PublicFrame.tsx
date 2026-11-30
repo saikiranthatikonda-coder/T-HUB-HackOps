@@ -33,10 +33,9 @@ export function PublicFrame({
       <header className="sticky top-0 z-40 border-b border-paper-300 bg-paper-50/85 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
           <Link href="/" className="flex items-center gap-2.5">
-            <LogoMark size={26} id="pf" />
-            <span className="text-[14px] font-semibold tracking-tight text-ink-50">
-              T-Hub <span className="text-gradient">HackOps</span>
-            </span>
+            <LogoMark size={40} />
+            <span className="h-6 w-px bg-ink-600" aria-hidden />
+            <span className="text-[14px] font-semibold tracking-tight text-ink-50">Challenges</span>
           </Link>
           <nav className="flex items-center gap-2 text-[13px]">{nav}</nav>
         </div>
@@ -68,7 +67,7 @@ export function PublicFrame({
       <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6">{children}</main>
 
       <footer className="border-t border-paper-300 py-8 text-center text-[12px] text-ink-400">
-        Run on T-Hub HackOps · <Link href="/" className="hover:text-ink-100">t-hub</Link>
+        An open innovation platform by <Link href="/" className="hover:text-ink-100">t-hub</Link>
       </footer>
     </div>
   )

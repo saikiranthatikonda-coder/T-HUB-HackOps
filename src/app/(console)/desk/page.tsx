@@ -130,7 +130,7 @@ export default async function ChallengeDeskPage() {
         ))}
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid gap-5 lg:grid-cols-2 [&>*]:min-w-0">
         {/* 1 — Approve */}
         <Panel id="approve">
           <PanelHeader

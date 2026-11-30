@@ -212,10 +212,9 @@ export default async function MicrositePage({
       <header className="sticky top-0 z-40 border-b border-paper-300 bg-paper-50/85 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
           <Link href="/" className="flex items-center gap-2.5">
-            <LogoMark size={26} id="ms" />
-            <span className="text-[14px] font-semibold tracking-tight text-ink-50">
-              T-Hub <span className="text-gradient">Challenges</span>
-            </span>
+            <LogoMark size={40} />
+            <span className="h-6 w-px bg-ink-600" aria-hidden />
+            <span className="text-[14px] font-semibold tracking-tight text-ink-50">Challenges</span>
           </Link>
           <nav className="flex items-center gap-1">
             {[
@@ -958,9 +957,9 @@ export default async function MicrositePage({
       <footer className="bg-paper-50">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-8 sm:px-6">
           <div className="flex items-center gap-2.5">
-            <LogoMark size={22} id="msf" />
+            <LogoMark size={34} />
             <span className="text-[12.5px] text-ink-400">
-              Run on T-Hub HackOps · {program.organization.name}
+              An open innovation challenge by T-Hub · {program.organization.name}
             </span>
           </div>
           <div className="flex items-center gap-4 text-[12.5px] text-ink-400">

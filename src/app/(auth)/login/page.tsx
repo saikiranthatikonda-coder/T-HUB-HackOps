@@ -26,7 +26,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       <div className="panel rise p-7">
         <h1 className="text-xl font-semibold tracking-tight text-ink-50">Sign in</h1>
         <p className="mt-1.5 text-[13px] text-ink-400">
-          Access the T-Hub HackOps console.
+          Companies, solvers and the T-Hub team sign in here.
         </p>
         <div className="mt-6">
           <LoginForm next={safeNext} />
