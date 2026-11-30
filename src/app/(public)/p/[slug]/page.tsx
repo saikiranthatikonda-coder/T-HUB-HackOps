@@ -214,7 +214,7 @@ export default async function MicrositePage({
           <Link href="/" className="flex items-center gap-2.5">
             <LogoMark size={26} id="ms" />
             <span className="text-[14px] font-semibold tracking-tight text-ink-50">
-              T-Hub <span className="text-gradient">HackOps</span>
+              T-Hub <span className="text-gradient">Challenges</span>
             </span>
           </Link>
           <nav className="flex items-center gap-1">
@@ -262,12 +262,33 @@ export default async function MicrositePage({
         <div className="relative mx-auto max-w-6xl px-4 pt-14 pb-16 sm:px-6 sm:pt-20 sm:pb-20">
           <div className="grid gap-10 lg:grid-cols-[1.3fr_1fr] lg:items-end">
             <div>
+              {applicationsOpen && (
+                <Link
+                  href={ctaHref}
+                  className="group mb-6 inline-flex items-center gap-3 rounded-full bg-white/10 py-1.5 pr-4 pl-1.5 ring-1 ring-white/20 backdrop-blur transition-colors hover:bg-white/15"
+                >
+                  <span
+                    className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold tracking-[0.14em] text-white uppercase"
+                    style={{ background: 'linear-gradient(135deg, var(--site-primary), var(--site-accent))' }}
+                  >
+                    <span className="relative flex size-2">
+                      <span className="absolute inline-flex size-full animate-ping rounded-full bg-white/80" />
+                      <span className="relative inline-flex size-2 rounded-full bg-white" />
+                    </span>
+                    Call for applications
+                  </span>
+                  <span className="text-[13px] font-medium text-white/85">
+                    Startups, students &amp; innovators — apply now
+                  </span>
+                  <ArrowRight className="size-3.5 text-white/70 transition-transform group-hover:translate-x-0.5" />
+                </Link>
+              )}
               <div className="mb-5 flex flex-wrap items-center gap-2.5">
                 <span
                   className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold tracking-[0.12em] text-white uppercase"
                   style={{ background: 'var(--site-accent)' }}
                 >
-                  {PHASE_BADGE[phase]}
+                  {applicationsOpen && phase === 'UPCOMING' ? 'Applications open' : PHASE_BADGE[phase]}
                 </span>
                 <span className="glass-dark rounded-full px-3 py-1 text-[12px] text-white/80">
                   {PROGRAM_TYPE_LABELS[program.type as ProgramType] ?? program.type}
@@ -335,8 +356,13 @@ export default async function MicrositePage({
             </div>
 
             <div className="glass rounded-2xl p-6">
-              <p className="eyebrow mb-1 text-ink-400">Clock</p>
-              <MicrositeCountdown target={target.toISOString()} phase={phase} />
+              <p className="eyebrow mb-1 text-ink-400">
+                {applicationsOpen && program.applicationEndAt ? 'Applications close in' : 'Clock'}
+              </p>
+              <MicrositeCountdown
+                target={(applicationsOpen && program.applicationEndAt ? program.applicationEndAt : target).toISOString()}
+                phase={phase}
+              />
 
               <dl className="mt-5 space-y-2.5 border-t border-paper-300 pt-4 text-[13px]">
                 {program.applicationEndAt && (

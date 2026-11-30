@@ -32,9 +32,13 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           <LoginForm next={safeNext} />
         </div>
         <p className="mt-6 border-t border-ink-700 pt-5 text-[13px] text-ink-400">
-          New participant?{' '}
-          <Link href="/register" className="text-signal-400 transition-colors hover:text-signal-300">
-            Create an account
+          New here?{' '}
+          <Link href="/join?as=company" className="text-signal-400 transition-colors hover:text-signal-300">
+            Join as a company
+          </Link>{' '}
+          or{' '}
+          <Link href="/join?as=solver" className="text-signal-400 transition-colors hover:text-signal-300">
+            as a solver
           </Link>
         </p>
       </div>

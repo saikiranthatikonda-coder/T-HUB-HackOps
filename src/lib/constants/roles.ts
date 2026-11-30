@@ -78,9 +78,9 @@ export const PARTICIPANT_ROLES: Role[] = ['PARTICIPANT', 'TEAM_LEAD']
 
 /** Where a user lands after login, most specific role first. */
 export const ROLE_HOME: Array<{ role: Role; href: string }> = [
-  { role: 'SUPER_ADMIN', href: '/command-center' },
-  { role: 'THUB_ADMIN', href: '/command-center' },
-  { role: 'PROGRAM_MANAGER', href: '/command-center' },
+  { role: 'SUPER_ADMIN', href: '/desk' },
+  { role: 'THUB_ADMIN', href: '/desk' },
+  { role: 'PROGRAM_MANAGER', href: '/desk' },
   { role: 'PROGRAM_COORDINATOR', href: '/command-center' },
   { role: 'OPERATIONS', href: '/event-ops' },
   { role: 'FINANCE', href: '/winners' },

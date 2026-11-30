@@ -60,3 +60,54 @@ export const HERO_STYLES = ['AURORA', 'GRID', 'SOLID'] as const
 export function isHex(value: string | null | undefined): value is string {
   return Boolean(value && /^#[0-9a-fA-F]{6}$/.test(value))
 }
+
+// ─────────────────────────── richer challenge + company profile ───────────────────────────
+
+export const TECH_DOMAINS = [
+  'AI_ML', 'DATA', 'IOT', 'CLOUD', 'CYBER', 'ROBOTICS', 'CLEANTECH', 'FINTECH', 'HEALTH', 'MOBILITY', 'AGRITECH', 'OTHER',
+] as const
+export type TechDomain = (typeof TECH_DOMAINS)[number]
+export const TECH_DOMAIN_LABELS: Record<TechDomain, string> = {
+  AI_ML: 'AI / ML', DATA: 'Data & analytics', IOT: 'IoT & hardware', CLOUD: 'Cloud & SaaS', CYBER: 'Cybersecurity',
+  ROBOTICS: 'Robotics & automation', CLEANTECH: 'Clean energy & climate', FINTECH: 'Fintech', HEALTH: 'Health & life sciences',
+  MOBILITY: 'Mobility & logistics', AGRITECH: 'Agritech', OTHER: 'Other',
+}
+
+export const SOLUTION_MATURITY = ['IDEA', 'PROTOTYPE', 'PILOT_READY', 'PRODUCT'] as const
+export const SOLUTION_MATURITY_LABELS: Record<(typeof SOLUTION_MATURITY)[number], string> = {
+  IDEA: 'Ideas welcome', PROTOTYPE: 'Working prototype', PILOT_READY: 'Pilot-ready solution', PRODUCT: 'Market-ready product',
+}
+
+export const IP_PREFERENCES = ['SOLVER_OWNS', 'SHARED', 'COMPANY_OWNS', 'NEGOTIABLE'] as const
+export const IP_PREFERENCE_LABELS: Record<(typeof IP_PREFERENCES)[number], string> = {
+  SOLVER_OWNS: 'Solver keeps the IP', SHARED: 'Shared / licensed', COMPANY_OWNS: 'Company owns the IP', NEGOTIABLE: 'Open to discussion',
+}
+
+export const ENGAGEMENT_MODELS = ['PILOT', 'POC', 'PROCUREMENT', 'INVESTMENT', 'HIRING', 'CO_DEVELOPMENT'] as const
+export const ENGAGEMENT_MODEL_LABELS: Record<(typeof ENGAGEMENT_MODELS)[number], string> = {
+  PILOT: 'Paid pilot', POC: 'Proof of concept', PROCUREMENT: 'Procurement / vendor onboarding', INVESTMENT: 'Investment',
+  HIRING: 'Hiring talent', CO_DEVELOPMENT: 'Co-development',
+}
+
+export const REVENUE_BANDS = ['< ₹10 Cr', '₹10–100 Cr', '₹100–500 Cr', '₹500–5,000 Cr', '> ₹5,000 Cr', 'Prefer not to say'] as const
+
+export function csvList(value: string | null | undefined): string[] {
+  return (value ?? '').split(',').map((s) => s.trim()).filter(Boolean)
+}
+
+/** The profile fields T-Hub needs before it can run a challenge with a company. */
+export function companyProfileGaps(org: {
+  industry?: string | null; about?: string | null; website?: string | null; city?: string | null
+  contactName?: string | null; contactPhone?: string | null; contactDesignation?: string | null
+  logoUrl?: string | null; focusAreas?: string | null
+}): string[] {
+  const gaps: string[] = []
+  if (!org.industry) gaps.push('Industry')
+  if (!org.about || org.about.length < 40) gaps.push('About the company')
+  if (!org.website) gaps.push('Website')
+  if (!org.city) gaps.push('Headquarters city')
+  if (!org.contactName || !org.contactDesignation || !org.contactPhone) gaps.push('SPOC name, designation and phone')
+  if (!org.logoUrl) gaps.push('Logo')
+  if (!org.focusAreas) gaps.push('Innovation focus areas')
+  return gaps
+}

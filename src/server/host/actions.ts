@@ -18,6 +18,13 @@ import {
   HERO_STYLES,
   HOST_MODES,
   eligibilityText,
+  IP_PREFERENCES,
+  IP_PREFERENCE_LABELS,
+  SOLUTION_MATURITY,
+  SOLUTION_MATURITY_LABELS,
+  TECH_DOMAINS,
+  TECH_DOMAIN_LABELS,
+  csvList,
   isHex,
   paletteFor,
 } from '@/lib/constants/host'
@@ -123,6 +130,8 @@ export async function registerCorporateAction(_prev: HostState, formData: FormDa
         brandColor: isHex(input.brandColor) ? input.brandColor : null,
         contactName: input.contactName,
         contactEmail: input.email,
+        contactDesignation: input.designation,
+        contactPhone: input.phone,
         selfRegistered: true,
       },
     })
@@ -156,7 +165,7 @@ export async function registerCorporateAction(_prev: HostState, formData: FormDa
   } catch (e) {
     return fail(e)
   }
-  redirect(event ? `/host/${event}/submit` : '/corporate')
+  redirect(event ? `/host/${event}/submit` : '/corporate/profile?welcome=1')
 }
 
 // ─────────────────────────────── 2. submit ──────────────────────────────────
@@ -187,6 +196,11 @@ const submitSchema = z.object({
   otherRewards: optional(1000),
   problemOwner: optional(120),
   problemOwnerEmail: z.string().trim().email('Enter a valid email for the problem owner.').max(160).optional().or(z.literal('')),
+  solutionMaturity: z.preprocess(blank, z.enum(SOLUTION_MATURITY).optional()),
+  ipPreference: z.preprocess(blank, z.enum(IP_PREFERENCES).optional()),
+  pilotBudget: z.preprocess(blank, z.coerce.number().min(0).max(20_000_000).optional()),
+  companyJurors: optional(1000),
+  desiredLaunchAt: optional(40),
   consent: z.literal('on', { message: 'Please confirm the declaration to submit.' }),
 })
 
@@ -200,6 +214,8 @@ export async function submitHostedChallengeAction(_prev: HostState, formData: Fo
 
     const input = submitSchema.parse(formText(formData))
     const eligibility = formData.getAll('eligibility').map(String).filter((e) => (ELIGIBILITY as readonly string[]).includes(e))
+    const techDomains = formData.getAll('techDomains').map(String).filter((e) => (TECH_DOMAINS as readonly string[]).includes(e))
+    const desiredLaunch = input.desiredLaunchAt ? new Date(input.desiredLaunchAt) : null
 
     const event = await db.program.findUnique({
       where: { slug: input.event },
@@ -240,6 +256,12 @@ export async function submitHostedChallengeAction(_prev: HostState, formData: Fo
         // Moderation: an event can hold submissions back from the wall until someone has read them.
         wallVisible: event.wallAutoShow,
         consentAt: new Date(),
+        techDomains: techDomains.join(',') || null,
+        solutionMaturity: input.solutionMaturity ?? null,
+        ipPreference: input.ipPreference ?? null,
+        pilotBudgetMinor: input.pilotBudget ? Math.round(input.pilotBudget * 100) : null,
+        companyJurors: input.companyJurors || null,
+        desiredLaunchAt: desiredLaunch && !Number.isNaN(desiredLaunch.getTime()) ? desiredLaunch : null,
         submittedBy: input.problemOwner || actor.name,
         submittedEmail: input.problemOwnerEmail || actor.email,
         submittedById: actor.id,
@@ -404,7 +426,15 @@ export async function launchChallengeAction(_prev: HostState, formData: FormData
           desiredState: intake.expectedOutcome,
           expectedSolution: intake.expectedOutcome,
           industry: host?.industry ?? null,
-          track: intake.impactArea ? IMPACT_AREA_LABELS[intake.impactArea as ImpactArea] : null,
+          techRequirements:
+            csvList(intake.techDomains)
+              .map((d) => TECH_DOMAIN_LABELS[d as keyof typeof TECH_DOMAIN_LABELS] ?? d)
+              .join(', ') || null,
+          track: intake.impactArea
+            ? IMPACT_AREA_LABELS[intake.impactArea as ImpactArea]
+            : csvList(intake.techDomains)[0]
+              ? TECH_DOMAIN_LABELS[csvList(intake.techDomains)[0] as keyof typeof TECH_DOMAIN_LABELS]
+              : null,
           availableDatasets: intake.dataAvailable
             ? JSON.stringify(intake.dataAvailable.split(/\n+/).map((s) => s.trim()).filter(Boolean).slice(0, 12))
             : null,
@@ -472,7 +502,20 @@ export async function launchChallengeAction(_prev: HostState, formData: FormData
             .filter(Boolean)
             .join(' ') || 'Recognition, mentoring and visibility with the host team.',
         ],
-        ['Who owns what we build?', `You do, unless you agree otherwise with ${hostName} in writing.${intake.ndaRequired ? ' Shortlisted teams sign an NDA before receiving confidential material.' : ''}`],
+        [
+          'Who owns what we build?',
+          `${
+            intake.ipPreference && intake.ipPreference !== 'SOLVER_OWNS'
+              ? `${hostName}'s position: ${IP_PREFERENCE_LABELS[intake.ipPreference as keyof typeof IP_PREFERENCE_LABELS] ?? 'to be agreed'}. Terms are agreed in writing before any IP moves.`
+              : `You do, unless you agree otherwise with ${hostName} in writing.`
+          }${intake.ndaRequired ? ' Shortlisted teams sign an NDA before receiving confidential material.' : ''}`,
+        ],
+        ...(intake.solutionMaturity
+          ? [[
+              'What stage should our solution be at?',
+              `${SOLUTION_MATURITY_LABELS[intake.solutionMaturity as keyof typeof SOLUTION_MATURITY_LABELS] ?? 'Any stage'}. ${intake.solutionMaturity === 'IDEA' ? 'A strong idea and a credible plan are enough to apply.' : 'Show what already works — a demo, a repo or a deployment.'}`,
+            ] as [string, string]]
+          : []),
       ]
       await tx.faqItem.createMany({
         data: faqs.map(([question, answer], i) => ({

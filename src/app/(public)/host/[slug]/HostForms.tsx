@@ -11,7 +11,18 @@ import {
 import { Checkbox, Field, FieldSet, FormMessage, Input, Select, Textarea } from '@/components/ui/Field'
 import { Button } from '@/components/ui/Button'
 import { IMPACT_AREAS, IMPACT_AREA_LABELS, URGENCIES } from '@/lib/constants/domain'
-import { COMPANY_SIZES, ELIGIBILITY, ELIGIBILITY_LABELS, HOST_DURATIONS } from '@/lib/constants/host'
+import {
+  COMPANY_SIZES,
+  ELIGIBILITY,
+  ELIGIBILITY_LABELS,
+  HOST_DURATIONS,
+  IP_PREFERENCES,
+  IP_PREFERENCE_LABELS,
+  SOLUTION_MATURITY,
+  SOLUTION_MATURITY_LABELS,
+  TECH_DOMAINS,
+  TECH_DOMAIN_LABELS,
+} from '@/lib/constants/host'
 
 const initial: HostState = {}
 
@@ -117,14 +128,19 @@ export function RegisterCorporateForm({ event }: { event: string }) {
 
 export function SubmitChallengeForm({
   event,
+  events,
   defaultOwner,
   defaultEmail,
   wallEnabled,
+  trackHref = '/corporate',
 }: {
   event: string
+  /** When more than one event is collecting challenges, let the company choose. */
+  events?: Array<{ slug: string; name: string }>
   defaultOwner: string
   defaultEmail: string
   wallEnabled: boolean
+  trackHref?: string
 }) {
   const [state, action, pending] = useActionState(submitHostedChallengeAction, initial)
   const onSubmit = useKeepingSubmit(action)
@@ -144,7 +160,7 @@ export function SubmitChallengeForm({
             Submit another challenge
           </Button>
           <Link
-            href="/corporate"
+            href={trackHref}
             className="inline-flex h-9.5 items-center gap-2 rounded-[10px] px-4 text-sm font-medium text-ink-100 ring-1 ring-ink-600 ring-inset hover:bg-ink-800"
           >
             Track its status <ArrowRight className="size-4" />
@@ -164,7 +180,19 @@ export function SubmitChallengeForm({
 
   return (
     <form onSubmit={onSubmit} className="space-y-6">
-      <input type="hidden" name="event" value={event} />
+      {events && events.length > 1 ? (
+        <Field label="Submit to" htmlFor="event" required hint="The T-Hub event or programme collecting this challenge.">
+          <Select id="event" name="event" defaultValue={event} required>
+            {events.map((ev) => (
+              <option key={ev.slug} value={ev.slug}>
+                {ev.name}
+              </option>
+            ))}
+          </Select>
+        </Field>
+      ) : (
+        <input type="hidden" name="event" value={event} />
+      )}
       <FormMessage message={state.error} tone="error" />
 
       <FieldSet title="The challenge" description="Write it the way you would explain it to a capable outsider.">
@@ -224,6 +252,28 @@ export function SubmitChallengeForm({
 
       <FieldSet title="Who should solve it, and how">
         <div>
+          <p className="mb-2 text-[13px] font-medium text-ink-100">Technology areas</p>
+          <div className="grid gap-2.5 sm:grid-cols-3">
+            {TECH_DOMAINS.map((d) => (
+              <Checkbox key={d} name="techDomains" value={d} label={TECH_DOMAIN_LABELS[d]} />
+            ))}
+          </div>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="Solution maturity you expect" htmlFor="solutionMaturity">
+            <Select id="solutionMaturity" name="solutionMaturity" defaultValue="PROTOTYPE">
+              {SOLUTION_MATURITY.map((m) => (
+                <option key={m} value={m}>
+                  {SOLUTION_MATURITY_LABELS[m]}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Field label="Preferred launch date" htmlFor="desiredLaunchAt" hint="When you'd like applications to open.">
+            <Input id="desiredLaunchAt" name="desiredLaunchAt" type="date" />
+          </Field>
+        </div>
+        <div>
           <p className="mb-2 text-[13px] font-medium text-ink-100">Who can apply</p>
           <div className="flex flex-wrap gap-4">
             {ELIGIBILITY.map((e) => (
@@ -264,6 +314,23 @@ export function SubmitChallengeForm({
           <Checkbox name="pilotOffered" label="We may evaluate winning solutions for a pilot" description="An opportunity, not a commitment." />
           <Checkbox name="ndaRequired" label="Shortlisted teams must sign an NDA" />
         </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="Pilot budget (₹)" htmlFor="pilotBudget" hint="If a winning solution is piloted. Optional.">
+            <Input id="pilotBudget" name="pilotBudget" type="number" min={0} step={10000} />
+          </Field>
+          <Field label="IP position" htmlFor="ipPreference">
+            <Select id="ipPreference" name="ipPreference" defaultValue="NEGOTIABLE">
+              {IP_PREFERENCES.map((p) => (
+                <option key={p} value={p}>
+                  {IP_PREFERENCE_LABELS[p]}
+                </option>
+              ))}
+            </Select>
+          </Field>
+        </div>
+        <Field label="Who from your side will judge" htmlFor="companyJurors" hint="Names and roles. T-Hub will invite them to the jury.">
+          <Textarea id="companyJurors" name="companyJurors" rows={2} maxLength={1000} />
+        </Field>
       </FieldSet>
 
       <FieldSet title="Problem owner" description="Who T-Hub should contact about this challenge.">

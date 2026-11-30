@@ -31,6 +31,17 @@ model Organization {
   size           String? // employee band: 1-50 | 51-200 | 201-1000 | 1001-5000 | 5000+
   brandColor     String? // #RRGGBB — carried onto the microsite of every challenge it launches
   selfRegistered Boolean  @default(false)
+  // Company profile — what T-Hub needs to know before running a challenge with them.
+  legalName          String?
+  registrationId     String? // CIN / GSTIN / LLPIN — optional
+  linkedinUrl        String?
+  foundedYear        Int?
+  revenueBand        String?
+  focusAreas         String? // CSV of technology / innovation areas
+  engagementModels   String? // CSV: PILOT | POC | PROCUREMENT | INVESTMENT | HIRING | CO_DEVELOPMENT
+  contactDesignation String?
+  contactPhone       String?
+  innovationContext  String? // past open-innovation work, what they hope to get from T-Hub
   createdAt    DateTime @default(now())
 
   programs Program[]
@@ -62,6 +73,7 @@ model User {
   technologies    String? // JSON array
   industries      String? // JSON array
   category        String? // STUDENT | WORKING_PROFESSIONAL | STARTUP
+  startupStage    String? // see STARTUP_STAGES — solvers signing up as a startup
   status          String    @default("ACTIVE") // ACTIVE | INVITED | SUSPENDED
   emailVerifiedAt DateTime?
   lastLoginAt     DateTime?
@@ -1134,6 +1146,12 @@ model ProblemIntake {
   wallVisible       Boolean   @default(true) // T-Hub moderation switch
   launchedProgramId String? // the standalone program created by "approve and launch"
   launchedAt        DateTime?
+  techDomains       String? // CSV: AI_ML | IOT | DATA | CLOUD | ROBOTICS | CLEANTECH | FINTECH | HEALTH | MOBILITY | CYBER | WEB3 | OTHER
+  solutionMaturity  String? // IDEA | PROTOTYPE | PILOT_READY | PRODUCT
+  pilotBudgetMinor  Int?
+  ipPreference      String? // SOLVER_OWNS | SHARED | COMPANY_OWNS | NEGOTIABLE
+  companyJurors     String? // names / roles of people from the company who will judge
+  desiredLaunchAt   DateTime?
 
   submittedById  String?
   reviewedById   String?
