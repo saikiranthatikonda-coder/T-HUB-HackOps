@@ -309,8 +309,8 @@ export function ChallengeThumb({
       <rect width="400" height="160" fill={`url(#${id}-bg)`} />
       <rect width="400" height="160" fill={`url(#${id}-glow)`} />
       <rect width="400" height="160" fill={`url(#${id}-dots)`} />
-      {/* Mirrored for variety — except finance, whose ₹ would read backwards. */}
-      <g transform={variant && theme !== 'finance' ? 'translate(400 0) scale(-1 1)' : undefined}>
+      {/* Mirrored for variety — except scenes with a symbol (₹, ✓) that would read backwards. */}
+      <g transform={variant && theme !== 'finance' && theme !== 'ai' ? 'translate(400 0) scale(-1 1)' : undefined}>
         <Scene theme={theme} />
       </g>
     </svg>
