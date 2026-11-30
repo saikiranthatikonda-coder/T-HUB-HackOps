@@ -6,6 +6,12 @@ accounts are free and you can sign up to both with GitHub.
 Local development is unchanged: your laptop keeps using SQLite. The hosted build switches to
 Postgres automatically (`npm run vercel-build` → `scripts/pg-schema.mjs`).
 
+> **Shortcut:** create the database from inside Vercel instead of step 1: Project →
+> **Storage → Create Database → Neon (Postgres)** → connect it to the project. Vercel adds
+> `DATABASE_URL` and `DATABASE_URL_UNPOOLED` itself; the build uses either `DIRECT_URL` or
+> `DATABASE_URL_UNPOOLED`, so you only add the `AUTH_SECRET` and `ADMIN_*` variables below.
+> Share the home page (`https://<your-site>/`) — companies and solvers sign up from there.
+
 ## 1. Create the database (Neon)
 
 1. Go to **neon.tech** → sign up → **Create project**.

@@ -13,12 +13,18 @@ if (out === src) throw new Error('pg-schema: could not find the sqlite provider 
 
 // Neon (and most hosted Postgres) hand out a pooled URL for the app and a direct URL for
 // schema changes. Use the direct one for `db push` when it is provided.
-if (process.env.DIRECT_URL) {
-  out = out.replace(/(url\s*=\s*env\("DATABASE_URL"\))/, '$1\n  directUrl = env("DIRECT_URL")')
+// Accepts DIRECT_URL (set by hand) or DATABASE_URL_UNPOOLED (set by Vercel's Neon integration).
+const directVar = process.env.DIRECT_URL
+  ? 'DIRECT_URL'
+  : process.env.DATABASE_URL_UNPOOLED
+    ? 'DATABASE_URL_UNPOOLED'
+    : null
+if (directVar) {
+  out = out.replace(/(url\s*=\s*env\("DATABASE_URL"\))/, `$1\n  directUrl = env("${directVar}")`)
 }
 
 // The deployment builds on Linux; name its engine explicitly so the serverless bundle has it.
 out = out.replace(/(output\s*=\s*"\.\.\/src\/generated\/prisma")/, '$1\n  binaryTargets = ["native", "rhel-openssl-3.0.x"]')
 
 writeFileSync('prisma/schema.pg.prisma', out)
-console.log('pg-schema: wrote prisma/schema.pg.prisma' + (process.env.DIRECT_URL ? ' (with directUrl)' : ''))
+console.log('pg-schema: wrote prisma/schema.pg.prisma' + (directVar ? ` (directUrl from ${directVar})` : ''))
