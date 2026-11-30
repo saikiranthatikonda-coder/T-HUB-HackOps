@@ -29,6 +29,9 @@ export default async function ApplyPage({ params }: { params: Promise<{ slug: st
     getActor(),
   ])
   if (!program || program.visibility === 'PRIVATE') notFound()
+  // A program whose applications are taken on its official page elsewhere (e.g. a
+  // t-hub.co programme listed here for visibility) sends applicants there, never here.
+  if (program.ctaUrl && /^https:\/\//i.test(program.ctaUrl)) redirect(program.ctaUrl)
 
   if (actor) {
     const existing = await db.application.findUnique({
