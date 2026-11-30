@@ -47,6 +47,13 @@ class LocalDiskAdapter implements StorageAdapter {
   }
 
   async put(key: string, bytes: Buffer, _contentType: string): Promise<PutResult> {
+    // Serverless hosts (Vercel) have no persistent disk: a file written here would vanish on
+    // the next request. Refuse plainly rather than accept an upload that silently disappears.
+    if (process.env.VERCEL) {
+      throw new Error(
+        'File uploads are not enabled on this hosted deployment yet. Add it as a link instead (GitHub, Google Drive, YouTube, Figma).',
+      )
+    }
     const full = this.resolve(key)
     await mkdir(path.dirname(full), { recursive: true })
     await writeFile(full, bytes)

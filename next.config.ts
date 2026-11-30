@@ -3,6 +3,11 @@ import type { NextConfig } from 'next'
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   serverExternalPackages: ['@prisma/client'],
+  // The Prisma client is generated into src/ rather than node_modules, so its native query
+  // engine must be named for the serverless bundle or a hosted deploy cannot reach the DB.
+  outputFileTracingIncludes: {
+    '/**': ['./src/generated/prisma/**/*.node', './src/generated/prisma/schema.prisma'],
+  },
   /**
    * The dev SQLite database and the local object store live inside the project, so the
    * dev file-watcher would otherwise treat every write (an audit row, an upload) as a

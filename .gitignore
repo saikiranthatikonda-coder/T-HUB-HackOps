@@ -39,3 +39,6 @@ prisma/dev.backup-*.db
 
 # local tooling config
 .claude/
+
+# generated at deploy time by scripts/pg-schema.mjs
+prisma/schema.pg.prisma
