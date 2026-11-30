@@ -17,6 +17,9 @@ import {
   PILOT_STATUS_TONES,
   PROGRAM_STATUS_LABELS,
   PROGRAM_STATUS_TONES,
+  INTAKE_STATUS_LABELS,
+  INTAKE_STATUS_TONES,
+  type IntakeStatus,
   type PilotStatus,
   type ProgramStatus,
 } from '@/lib/constants/domain'
@@ -61,15 +64,25 @@ export default async function CorporatePortalPage({
   })
 
   const allPrograms = organizations.flatMap((o) => o.programs)
+  const submissions = await loadSubmissions(actor.scope.organizationIds)
+
   if (allPrograms.length === 0) {
     return (
       <div className="mx-auto max-w-4xl">
-        <PageHeader eyebrow="Client" title="Client portal" />
-        <EmptyState
-          icon={<Building2 className="size-5" />}
-          title="No programs yet"
-          description="Programs run with your organisation will appear here."
+        <PageHeader
+          eyebrow={organizations[0]?.name ?? 'Client'}
+          title="Client portal"
+          description="Your challenge submissions and, once T-Hub launches them, their live programs."
         />
+        {submissions.length > 0 ? (
+          <SubmissionsPanel rows={submissions} />
+        ) : (
+          <EmptyState
+            icon={<Building2 className="size-5" />}
+            title="No challenges yet"
+            description="Submit a problem through an open T-Hub event and it will appear here with its review status."
+          />
+        )}
       </div>
     )
   }
@@ -147,6 +160,8 @@ export default async function CorporatePortalPage({
           ))}
         </div>
       )}
+
+      {submissions.length > 0 && <div className="mb-5"><SubmissionsPanel rows={submissions} /></div>}
 
       {/* the six numbers a client actually asks about */}
       <div className="mb-5 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
@@ -306,5 +321,60 @@ export default async function CorporatePortalPage({
         </PanelBody>
       </Panel>
     </div>
+  )
+}
+
+async function loadSubmissions(organizationIds: string[]) {
+  const rows = await db.problemIntake.findMany({
+    where: { organizationId: { in: organizationIds } },
+    select: {
+      id: true, reference: true, title: true, status: true, createdAt: true, launchedProgramId: true,
+      program: { select: { name: true, slug: true } },
+    },
+    orderBy: { createdAt: 'desc' },
+    take: 50,
+  })
+  const launched = await db.program.findMany({
+    where: { id: { in: rows.map((r) => r.launchedProgramId).filter((x): x is string => Boolean(x)) } },
+    select: { id: true, slug: true, status: true },
+  })
+  const bySlug = new Map(launched.map((p) => [p.id, p]))
+  return rows.map((r) => ({ ...r, live: r.launchedProgramId ? bySlug.get(r.launchedProgramId) ?? null : null }))
+}
+
+function SubmissionsPanel({ rows }: { rows: Awaited<ReturnType<typeof loadSubmissions>> }) {
+  return (
+    <Panel>
+      <PanelHeader
+        title="Your challenge submissions"
+        description="Reviewed by T-Hub. Approved challenges launch with their own microsite and open for applications."
+      />
+      <ul className="divide-y divide-ink-700/70">
+        {rows.map((r) => (
+          <li key={r.id} className="flex flex-wrap items-center gap-3 px-5 py-3">
+            <span className="font-mono text-[11.5px] text-ink-500">{r.reference}</span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-[14px] text-ink-100">{r.title}</span>
+              <span className="text-[11.5px] text-ink-500">{r.program.name} · {formatDate(r.createdAt)}</span>
+            </span>
+            {r.live ? (
+              <>
+                <Badge tone="success" dot>Live challenge</Badge>
+                <Link href={`/p/${r.live.slug}`} target="_blank" className="text-[12.5px] font-medium text-signal-400 hover:text-signal-300">
+                  Microsite →
+                </Link>
+                <Link href={`/corporate?program=${r.live.id}`} className="text-[12.5px] font-medium text-signal-400 hover:text-signal-300">
+                  Applications →
+                </Link>
+              </>
+            ) : (
+              <Badge tone={INTAKE_STATUS_TONES[r.status as IntakeStatus] ?? 'neutral'}>
+                {r.status === 'SUBMITTED' ? 'Awaiting T-Hub review' : INTAKE_STATUS_LABELS[r.status as IntakeStatus] ?? r.status}
+              </Badge>
+            )}
+          </li>
+        ))}
+      </ul>
+    </Panel>
   )
 }

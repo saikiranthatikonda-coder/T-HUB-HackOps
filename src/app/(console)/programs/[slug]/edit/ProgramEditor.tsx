@@ -51,6 +51,7 @@ export interface EditableProgram {
   juryRequired: boolean
   pilotOpportunity: boolean
   intakeOpen: boolean
+  wallAutoShow: boolean
   resultsLocked: boolean
 }
 
@@ -245,7 +246,8 @@ export function ProgramEditor({
           <Checkbox name="pilotOpportunity" defaultChecked={program.pilotOpportunity} label="Pilot opportunity" description="Winners may be evaluated for a pilot. Not a promise of one." />
           <Checkbox name="mentorRequired" defaultChecked={program.mentorRequired} label="Mentors assigned" />
           <Checkbox name="juryRequired" defaultChecked={program.juryRequired} label="Jury evaluation" />
-          <Checkbox name="intakeOpen" defaultChecked={program.intakeOpen} label="Problem intake open" description="The client can file problem statements into this program." />
+          <Checkbox name="intakeOpen" defaultChecked={program.intakeOpen} label="Problem intake open" description="Companies can file problem statements into this program (and its /host page and challenge wall go live)." />
+          <Checkbox name="wallAutoShow" defaultChecked={program.wallAutoShow} label="Show new submissions on the wall immediately" description="Off = each one waits until a T-Hub reviewer shows it." />
         </div>
       </FieldSet>
 

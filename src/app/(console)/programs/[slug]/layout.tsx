@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { ExternalLink, FileUp, Pencil, Users } from 'lucide-react'
+import { ExternalLink, FileUp, LayoutGrid, Megaphone, Pencil, Users } from 'lucide-react'
 import { requireActor } from '@/server/auth/session'
 import { requireProgramForActor } from '@/server/programs/queries'
 import { has } from '@/server/rbac/guard'
@@ -120,6 +120,18 @@ export default async function ProgramLayout({
           <div className="flex shrink-0 flex-col items-end gap-3">
             <Countdown target={target.toISOString()} phase={phase} />
             <div className="flex flex-wrap justify-end gap-2">
+              {program.intakeOpen && (
+                <>
+                  <ButtonLink href={`/host/${slug}`} variant="outline" size="sm" target="_blank">
+                    <Megaphone className="size-3.5" />
+                    Corporate host page
+                  </ButtonLink>
+                  <ButtonLink href={`/wall/${slug}`} variant="outline" size="sm" target="_blank">
+                    <LayoutGrid className="size-3.5" />
+                    Challenge wall
+                  </ButtonLink>
+                </>
+              )}
               {has(actor, 'application:import') && (
                 <ButtonLink href={`${base}/import`} variant="outline" size="sm">
                   <FileUp className="size-3.5" />

@@ -192,7 +192,7 @@ export default async function MicrositePage({
   )
 
   const ctaLabel = program.ctaLabel ?? (applicationsOpen ? 'Apply now' : 'Register interest')
-  const ctaHref = program.ctaUrl ?? (actor ? '/my' : '/register')
+  const ctaHref = program.ctaUrl ?? (applicationsOpen ? `/p/${program.slug}/apply` : actor ? '/my' : '/register')
 
   return (
     <div

@@ -7,11 +7,12 @@ import { SubmitButton } from '@/components/ui/Button'
 
 const initial: FormState = {}
 
-export function LoginForm() {
+export function LoginForm({ next }: { next?: string }) {
   const [state, action] = useActionState(loginAction, initial)
 
   return (
     <form action={action} className="space-y-4">
+      {next && <input type="hidden" name="next" value={next} />}
       <FormMessage message={state.error} tone="error" />
 
       <Field label="Email" htmlFor="email" required>

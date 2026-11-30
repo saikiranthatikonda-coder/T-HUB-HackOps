@@ -8,9 +8,12 @@ import { DemoPersonas } from './DemoPersonas'
 
 export const metadata: Metadata = { title: 'Sign in' }
 
-export default async function LoginPage() {
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
+  const { next } = await searchParams
+  const safeNext = next && next.startsWith('/') && !next.startsWith('//') ? next : undefined
   const actor = await getActor()
   if (actor) {
+    if (safeNext) redirect(safeNext)
     // Send an already-signed-in user to their own home, not everyone to the command centre.
     const home = ROLE_HOME.find((entry) => actor.roles.includes(entry.role))?.href ?? '/my'
     redirect(home)
@@ -26,7 +29,7 @@ export default async function LoginPage() {
           Access the T-Hub HackOps console.
         </p>
         <div className="mt-6">
-          <LoginForm />
+          <LoginForm next={safeNext} />
         </div>
         <p className="mt-6 border-t border-ink-700 pt-5 text-[13px] text-ink-400">
           New participant?{' '}

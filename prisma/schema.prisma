@@ -26,6 +26,11 @@ model Organization {
   about        String?
   contactName  String?
   contactEmail String?
+  // Captured when a company registers itself to host a challenge.
+  city           String?
+  size           String? // employee band: 1-50 | 51-200 | 201-1000 | 1001-5000 | 5000+
+  brandColor     String? // #RRGGBB — carried onto the microsite of every challenge it launches
+  selfRegistered Boolean  @default(false)
   createdAt    DateTime @default(now())
 
   programs Program[]
@@ -194,6 +199,9 @@ model Program {
   ctaUrl               String?
   contactEmail         String?
   intakeOpen           Boolean   @default(false) // is the problem-intake front door accepting?
+  // Challenge wall: does a corporate's consented submission appear on /wall at once, or
+  // only after a T-Hub reviewer has looked at it?
+  wallAutoShow         Boolean   @default(true)
   resultsLockedAt      DateTime?
   resultsLockedById    String?
   createdById          String?
@@ -1109,6 +1117,24 @@ model ProblemIntake {
   rejectionNote  String?
   score          Int? // curation score 0–100
   challengeId    String? // set once converted
+
+  // ── hosting a challenge: what the corporate commits to, and what it agreed to ──
+  publicSummary     String? // short public statement — what the challenge wall shows
+  expectedOutcome   String?
+  eligibility       String? // CSV of STUDENTS | STARTUPS | PROFESSIONALS | OPEN
+  preferredMode     String? // IN_PERSON | VIRTUAL | HYBRID
+  preferredDuration String?
+  prizePoolMinor    Int?
+  otherRewards      String?
+  pilotOffered      Boolean   @default(false)
+  ndaRequired       Boolean   @default(false)
+  consentAt         DateTime? // the corporate's agreement to T-Hub reviewing and running it
+  wallConsent       Boolean   @default(false) // corporate agreed to public display
+  wallShowCompany   Boolean   @default(true)
+  wallVisible       Boolean   @default(true) // T-Hub moderation switch
+  launchedProgramId String? // the standalone program created by "approve and launch"
+  launchedAt        DateTime?
+
   submittedById  String?
   reviewedById   String?
   reviewedAt     DateTime?

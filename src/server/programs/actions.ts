@@ -375,6 +375,7 @@ const updateProgramSchema = z.object({
   juryRequired: z.string().optional(),
   pilotOpportunity: z.string().optional(),
   intakeOpen: z.string().optional(),
+  wallAutoShow: z.string().optional(),
 })
 
 /**
@@ -449,6 +450,7 @@ export async function updateProgramAction(_prev: ProgramState, formData: FormDat
       juryRequired: input.juryRequired === 'on',
       pilotOpportunity: input.pilotOpportunity === 'on',
       intakeOpen: input.intakeOpen === 'on',
+      wallAutoShow: input.wallAutoShow === 'on',
     }
 
     const before = program as unknown as Record<string, unknown>

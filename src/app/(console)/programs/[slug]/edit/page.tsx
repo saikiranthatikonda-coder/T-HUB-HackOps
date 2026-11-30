@@ -68,6 +68,7 @@ export default async function EditProgramPage({ params }: { params: Promise<{ sl
               juryRequired: program.juryRequired,
               pilotOpportunity: program.pilotOpportunity,
               intakeOpen: program.intakeOpen,
+              wallAutoShow: program.wallAutoShow,
               resultsLocked: Boolean(program.resultsLockedAt),
             }}
           />

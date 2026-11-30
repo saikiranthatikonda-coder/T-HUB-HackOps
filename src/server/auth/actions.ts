@@ -78,7 +78,18 @@ export async function loginAction(_prev: FormState, formData: FormData): Promise
     },
   })
 
-  redirect(homeFor(user.roles.map((r) => r.role as Role)))
+  redirect(safeNextPath(formData.get('next')) ?? homeFor(user.roles.map((r) => r.role as Role)))
+}
+
+/**
+ * A same-site path to return to after sign-in (the apply page, the host page), or null.
+ * Only "/something" — never "//evil.example" or an absolute URL — so sign-in cannot be
+ * turned into an open redirect.
+ */
+function safeNextPath(value: FormDataEntryValue | null): string | null {
+  const v = typeof value === 'string' ? value.trim() : ''
+  if (!v.startsWith('/') || v.startsWith('//') || v.startsWith('/\\') || v.length > 300) return null
+  return v
 }
 
 const registerSchema = z

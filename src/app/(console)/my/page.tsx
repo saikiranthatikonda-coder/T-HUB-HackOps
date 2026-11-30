@@ -26,8 +26,16 @@ import {
 export const metadata: Metadata = { title: 'My Workspace' }
 export const dynamic = 'force-dynamic'
 
-export default async function MyWorkspacePage() {
+export default async function MyWorkspacePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ applied?: string }>
+}) {
   const actor = await requireActor()
+  const { applied } = await searchParams
+  const appliedTo = applied
+    ? (await db.program.findUnique({ where: { slug: applied }, select: { name: true } }))?.name ?? null
+    : null
 
   const [memberships, applications] = await Promise.all([
     db.teamMember.findMany({
@@ -78,6 +86,13 @@ export default async function MyWorkspacePage() {
         title={`Welcome, ${actor.name.split(' ')[0]}`}
         description="Build anywhere. Everything you submit lives here."
       />
+
+      {appliedTo && (
+        <div className="mb-5 rounded-lg bg-ok/10 px-4 py-3 text-[13.5px] text-ok ring-1 ring-ok/30 ring-inset">
+          Application received for <strong>{appliedTo}</strong>. You&apos;ll hear from the T-Hub team once screening is done —
+          track its status below.
+        </div>
+      )}
 
       {primary ? (
         <div className="space-y-5">
