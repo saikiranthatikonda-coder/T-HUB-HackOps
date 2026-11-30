@@ -27,9 +27,11 @@ import {
   csvList,
   isHex,
   HOST_KINDS,
+  hostCopy,
   THUB_ORANGE,
   THUB_RED,
 } from '@/lib/constants/host'
+import { sendAccountCreatedEmail } from '@/server/email/account'
 
 /**
  * Corporate self-serve: a company registers itself, files a challenge into a T-Hub event
@@ -162,6 +164,14 @@ export async function registerCorporateAction(_prev: HostState, formData: FormDa
         objectId: org.id,
         summary: `${input.companyName} registered to host challenges (${user.name}, ${input.designation})`,
       },
+    })
+    sendAccountCreatedEmail({
+      userId: user.id,
+      email: user.email,
+      name: user.name,
+      audience: 'HOST',
+      accountType: hostCopy(input.kind).label,
+      organisation: input.companyName,
     })
 
     await createSession(user.id)

@@ -7,6 +7,7 @@ import { audit } from '@/server/audit/log'
 import { hashPassword, passwordIssues, verifyPassword } from './password'
 import { createSession, destroySession, getActor, pruneExpiredSessions } from './session'
 import { ROLE_HOME, type Role } from '@/lib/constants/roles'
+import { sendAccountCreatedEmail } from '@/server/email/account'
 
 export interface FormState {
   error?: string
@@ -151,6 +152,7 @@ export async function registerAction(_prev: FormState, formData: FormData): Prom
       summary: `${user.name} registered`,
     },
   })
+  sendAccountCreatedEmail({ userId: user.id, email: user.email, name: user.name, audience: 'SOLVER', accountType: 'Solver', organisation: user.organisation })
 
   await createSession(user.id)
   redirect('/my')

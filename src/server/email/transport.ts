@@ -59,7 +59,7 @@ export function emailConfig(): TransportConfig {
     secure: process.env.SMTP_SECURE ? process.env.SMTP_SECURE === 'true' : port === 465,
     user: process.env.SMTP_USER?.trim(),
     fromAddress: process.env.MAIL_FROM?.trim() || 'hackops@t-hub.co',
-    fromName: process.env.MAIL_FROM_NAME?.trim() || 'T-Hub HackOps',
+    fromName: process.env.MAIL_FROM_NAME?.trim() || 'T-Hub Innovation Challenges',
   }
 }
 

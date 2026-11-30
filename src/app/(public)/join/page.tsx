@@ -10,7 +10,7 @@ import { isHostKind } from '@/lib/constants/host'
 import { RegisterCorporateForm } from '../host/[slug]/HostForms'
 import { SolverForm } from './SolverForm'
 
-export const metadata: Metadata = { title: 'Join T-Hub Challenges' }
+export const metadata: Metadata = { title: 'Join T-Hub Innovation Challenges' }
 export const dynamic = 'force-dynamic'
 
 /** One door, two sides: hosts (corporates, governments, universities) post challenges, solvers take them on. */

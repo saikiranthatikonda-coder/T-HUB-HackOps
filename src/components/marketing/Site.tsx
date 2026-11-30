@@ -14,21 +14,21 @@ export function SiteHeader({ signedIn, home, dark = false }: { signedIn: boolean
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
         <Link href="/" className="flex items-center gap-2.5">
           <LogoMark size={40} surface={dark ? 'dark' : 'light'} />
-          <span className={`h-6 w-px ${dark ? 'bg-white/25' : 'bg-ink-600'}`} aria-hidden />
-          <span className={`text-[15px] font-semibold tracking-tight ${dark ? 'text-white' : 'text-ink-50'}`}>Challenges</span>
+          <span className={`hidden h-6 w-px sm:block ${dark ? 'bg-white/25' : 'bg-ink-600'}`} aria-hidden />
+          <span className={`hidden text-[15px] font-semibold tracking-tight whitespace-nowrap sm:inline ${dark ? 'text-white' : 'text-ink-50'}`}>Innovation Challenges</span>
         </Link>
         <nav className="flex items-center gap-1 text-[13.5px]">
           <Link href="/explore" className={`hidden rounded-lg px-3 py-2 sm:block ${text}`}>Challenges</Link>
           <Link href="/#how" className={`hidden rounded-lg px-3 py-2 md:block ${text}`}>How it works</Link>
           <Link href="/#heroes" className={`hidden rounded-lg px-3 py-2 md:block ${text}`}>Heroes</Link>
           {signedIn ? (
-            <Link href={home} className="grad-primary ml-2 inline-flex h-9 items-center gap-1.5 rounded-full px-4 font-medium text-white">
+            <Link href={home} className="grad-primary ml-2 inline-flex h-9 items-center gap-1.5 rounded-full px-4 font-medium whitespace-nowrap text-white">
               My dashboard <ArrowRight className="size-3.5" />
             </Link>
           ) : (
             <>
-              <Link href="/login" className={`rounded-lg px-3 py-2 ${text}`}>Sign in</Link>
-              <Link href="/join" className="grad-primary ml-1 inline-flex h-9 items-center gap-1.5 rounded-full px-4 font-medium text-white">
+              <Link href="/login" className={`rounded-lg px-3 py-2 whitespace-nowrap ${text}`}>Sign in</Link>
+              <Link href="/join" className="grad-primary ml-1 inline-flex h-9 items-center gap-1.5 rounded-full px-4 font-medium whitespace-nowrap text-white">
                 Join <ArrowRight className="size-3.5" />
               </Link>
             </>
@@ -47,7 +47,7 @@ export function SiteFooter() {
           <div className="flex items-center gap-2.5">
             <LogoMark size={44} surface="dark" />
             <span className="h-6 w-px bg-white/25" aria-hidden />
-            <span className="text-[15px] font-semibold text-white">Challenges</span>
+            <span className="text-[15px] font-semibold text-white">Innovation Challenges</span>
           </div>
           <p className="mt-3 max-w-sm text-[13px] leading-relaxed">
             Where India’s corporates, governments and universities bring real problems and its boldest builders solve them — run end to end by T-Hub, Hyderabad.

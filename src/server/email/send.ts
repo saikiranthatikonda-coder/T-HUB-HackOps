@@ -18,7 +18,8 @@ import {
  */
 
 export function baseUrl(): string {
-  return (process.env.APP_URL || 'http://localhost:3100').replace(/\/$/, '')
+  const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL
+  return (process.env.APP_URL || (vercel ? `https://${vercel}` : 'http://localhost:3100')).replace(/\/$/, '')
 }
 
 const HEX = /^#[0-9a-fA-F]{6}$/

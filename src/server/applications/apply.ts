@@ -11,6 +11,7 @@ import { isCorporateUser } from '@/server/rbac/guard'
 import { grantRoleOnce } from '@/server/users/accounts'
 import { formText } from '@/lib/utils'
 import { APPLICANT_CATEGORIES } from '@/lib/constants/domain'
+import { sendAccountCreatedEmail } from '@/server/email/account'
 
 export interface ApplyState {
   error?: string
@@ -108,6 +109,14 @@ export async function applyToProgramAction(_prev: ApplyState, formData: FormData
       })
       userId = user.id
       name = user.name
+      sendAccountCreatedEmail({
+        userId: user.id,
+        email: user.email,
+        name: user.name,
+        audience: 'SOLVER',
+        accountType: ({ STUDENT: 'Student', STARTUP: 'Startup', WORKING_PROFESSIONAL: 'Professional' } as Record<string, string>)[input.category ?? ''] ?? 'Solver',
+        organisation: input.organisation,
+      })
       await createSession(user.id)
     }
 

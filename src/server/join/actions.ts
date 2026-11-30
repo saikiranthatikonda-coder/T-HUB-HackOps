@@ -11,6 +11,7 @@ import { audit } from '@/server/audit/log'
 import { formText } from '@/lib/utils'
 import { APPLICANT_CATEGORIES, STARTUP_STAGES } from '@/lib/constants/domain'
 import { COMPANY_SIZES, ENGAGEMENT_MODELS, HOST_KINDS, REVENUE_BANDS, TECH_DOMAINS, isHex } from '@/lib/constants/host'
+import { sendAccountCreatedEmail } from '@/server/email/account'
 
 export interface JoinState {
   error?: string
@@ -88,6 +89,14 @@ export async function registerSolverAction(_prev: JoinState, formData: FormData)
         objectId: user.id,
         summary: `${user.name} joined as a solver (${input.category.toLowerCase().replace('_', ' ')}, ${input.organisation})`,
       },
+    })
+    sendAccountCreatedEmail({
+      userId: user.id,
+      email: user.email,
+      name: user.name,
+      audience: 'SOLVER',
+      accountType: ({ STUDENT: 'Student', STARTUP: 'Startup', WORKING_PROFESSIONAL: 'Professional' } as Record<string, string>)[input.category] ?? 'Solver',
+      organisation: input.organisation,
     })
     await createSession(user.id)
   } catch (e) {

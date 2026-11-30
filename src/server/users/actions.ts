@@ -17,6 +17,7 @@ import {
 } from '@/server/users/accounts'
 import { CORPORATE_ROLES, PARTICIPANT_ROLES, ROLES, ROLE_LABELS, type Role } from '@/lib/constants/roles'
 import { APPLICANT_CATEGORIES, APPLICATION_STATUSES } from '@/lib/constants/domain'
+import { sendAccountCreatedEmail } from '@/server/email/account'
 
 export interface UserState {
   error?: string
@@ -148,6 +149,15 @@ export async function createUserAction(_prev: UserState, formData: FormData): Pr
       objectId: user.id,
       programId: input.programId ?? null,
       summary: `${input.name} granted ${ROLE_LABELS[input.role]}`,
+    })
+    sendAccountCreatedEmail({
+      userId: user.id,
+      email: input.email,
+      name: input.name,
+      audience: 'INVITED',
+      accountType: ROLE_LABELS[input.role],
+      organisation: input.organisation || null,
+      createdById: actor.id,
     })
 
     if (isParticipant && input.applyToProgramId) {

@@ -34,8 +34,8 @@ export function PublicFrame({
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
           <Link href="/" className="flex items-center gap-2.5">
             <LogoMark size={40} />
-            <span className="h-6 w-px bg-ink-600" aria-hidden />
-            <span className="text-[14px] font-semibold tracking-tight text-ink-50">Challenges</span>
+            <span className="hidden h-6 w-px bg-ink-600 sm:block" aria-hidden />
+            <span className="hidden text-[14px] font-semibold tracking-tight whitespace-nowrap text-ink-50 sm:inline">Innovation Challenges</span>
           </Link>
           <nav className="flex items-center gap-2 text-[13px]">{nav}</nav>
         </div>

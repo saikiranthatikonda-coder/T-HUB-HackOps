@@ -76,36 +76,36 @@ function renderBlocksHtml(blocks: Block[], brand: BrandTokens): string {
     .map((b) => {
       switch (b.kind) {
         case 'p':
-          return `<p style="margin:0 0 16px;font-size:15px;line-height:1.65;color:#333d55;">${b.text}</p>`
+          return `<p style="margin:0 0 16px;font-size:15px;line-height:1.65;color:#333333;">${b.text}</p>`
         case 'list':
           return `${
             b.title
-              ? `<p style="margin:0 0 8px;font-size:15px;line-height:1.6;color:#1a2338;font-weight:600;">${b.title}</p>`
+              ? `<p style="margin:0 0 8px;font-size:15px;line-height:1.6;color:#1d1d1d;font-weight:600;">${b.title}</p>`
               : ''
           }<ul style="margin:0 0 18px;padding-left:20px;">${b.items
             .map(
               (i) =>
-                `<li style="margin:0 0 7px;font-size:15px;line-height:1.6;color:#333d55;">${i}</li>`,
+                `<li style="margin:0 0 7px;font-size:15px;line-height:1.6;color:#333333;">${i}</li>`,
             )
             .join('')}</ul>`
         case 'facts':
-          return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:0 0 20px;border:1px solid #e3e9f5;border-radius:10px;border-collapse:separate;overflow:hidden;">${b.rows
+          return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:0 0 20px;border:1px solid #e5e5e5;border-radius:10px;border-collapse:separate;overflow:hidden;">${b.rows
             .map(
               ([k, v], i) =>
-                `<tr${i % 2 ? ' style="background:#f7f9fd;"' : ''}>
-                   <td style="padding:10px 14px;font-size:13px;color:#68738f;width:44%;border-bottom:1px solid #eef2fa;">${k}</td>
-                   <td style="padding:10px 14px;font-size:13px;color:#1a2338;font-weight:600;border-bottom:1px solid #eef2fa;">${v}</td>
+                `<tr${i % 2 ? ' style="background:#f8f8f8;"' : ''}>
+                   <td style="padding:10px 14px;font-size:13px;color:#6b6b6b;width:44%;border-bottom:1px solid #f3f3f3;">${k}</td>
+                   <td style="padding:10px 14px;font-size:13px;color:#1d1d1d;font-weight:600;border-bottom:1px solid #f3f3f3;">${v}</td>
                  </tr>`,
             )
             .join('')}</table>`
         case 'callout': {
           const warn = b.tone === 'warn'
           return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:0 0 20px;">
-            <tr><td style="padding:14px 16px;background:${warn ? '#fff4ed' : '#f2f2ff'};border-left:3px solid ${warn ? '#f03e00' : primary};border-radius:8px;font-size:14px;line-height:1.6;color:#333d55;">${b.text}</td></tr>
+            <tr><td style="padding:14px 16px;background:${warn ? '#fff4ed' : '#fff1f0'};border-left:3px solid ${warn ? '#ef4823' : primary};border-radius:8px;font-size:14px;line-height:1.6;color:#333333;">${b.text}</td></tr>
           </table>`
         }
         case 'divider':
-          return `<div style="height:1px;background:#e3e9f5;margin:0 0 22px;"></div>`
+          return `<div style="height:1px;background:#e5e5e5;margin:0 0 22px;"></div>`
       }
     })
     .join('\n')
@@ -134,6 +134,7 @@ function renderBlocksText(blocks: Block[]): string {
 export function shell(input: ShellInput): { html: string; text: string } {
   const primary = safe(input.brand.primary, '#f03430')
   const accent = safe(input.brand.accent, '#ef4823')
+  const logoBase = input.brand.baseUrl.replace(/\/$/, '')
 
   const html = `<!doctype html>
 <html lang="en">
@@ -143,52 +144,56 @@ export function shell(input: ShellInput): { html: string; text: string } {
 <meta name="x-apple-disable-message-reformatting">
 <title>${esc(input.heading)}</title>
 </head>
-<body style="margin:0;padding:0;background:#eef2fa;-webkit-font-smoothing:antialiased;">
+<body style="margin:0;padding:0;background:#f3f3f3;-webkit-font-smoothing:antialiased;">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;">${esc(input.preheader)}</div>
-<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background:#eef2fa;">
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background:#f3f3f3;">
   <tr><td align="center" style="padding:28px 12px;">
-    <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="600" style="width:600px;max-width:100%;background:#ffffff;border-radius:14px;overflow:hidden;box-shadow:0 1px 3px rgba(16,26,56,0.08);">
+    <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="600" style="width:600px;max-width:100%;background:#ffffff;border-radius:14px;overflow:hidden;box-shadow:0 1px 3px rgba(17,17,17,0.08);">
 
-      <tr><td style="background:${primary};background-image:linear-gradient(135deg,${primary},${accent});padding:26px 32px;">
+      <tr><td style="padding:18px 32px;background:#ffffff;">
         <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%"><tr>
-          <td style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:19px;font-weight:700;color:#ffffff;letter-spacing:-0.3px;">
-            T-Hub <span style="opacity:.82;font-weight:600;">HackOps</span>
+          <td style="vertical-align:middle;white-space:nowrap;">
+            <img src="${logoBase}/brand/thub-logo.png" width="54" height="54" alt="T-Hub" style="display:inline-block;vertical-align:middle;border:0;outline:none;">
+            <span style="display:inline-block;width:1px;height:32px;background:#d6d6d6;margin:0 12px;vertical-align:middle;"></span>
+            <img src="${logoBase}/brand/telangana-gov.png" width="44" height="44" alt="Government of Telangana" style="display:inline-block;vertical-align:middle;border:0;outline:none;">
           </td>
-          <td align="right" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:11px;color:rgba(255,255,255,.8);letter-spacing:.09em;text-transform:uppercase;">
-            ${esc(input.brand.organizationName)}
+          <td align="right" style="vertical-align:middle;font-family:Poppins,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;font-weight:600;color:#111111;">
+            Innovation Challenges
+            <div style="font-size:11px;font-weight:400;color:#6b6b6b;letter-spacing:.06em;text-transform:uppercase;margin-top:2px;">${esc(input.brand.organizationName)}</div>
           </td>
         </tr></table>
       </td></tr>
+      <tr><td style="height:4px;line-height:4px;font-size:0;background:${primary};background-image:linear-gradient(90deg,${primary},${accent});">&nbsp;</td></tr>
 
       <tr><td style="padding:32px 32px 8px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
-        <h1 style="margin:0 0 6px;font-size:22px;line-height:1.3;font-weight:700;color:#0c1425;letter-spacing:-0.3px;">${esc(input.heading)}</h1>
-        <p style="margin:0 0 20px;font-size:13px;color:#68738f;">${esc(input.brand.programName)}</p>
-        ${input.greeting ? `<p style="margin:0 0 16px;font-size:15px;line-height:1.65;color:#333d55;">${input.greeting}</p>` : ''}
+        <h1 style="margin:0 0 6px;font-size:22px;line-height:1.3;font-weight:700;color:#111111;letter-spacing:-0.3px;">${esc(input.heading)}</h1>
+        <p style="margin:0 0 20px;font-size:13px;color:#6b6b6b;">${esc(input.brand.programName)}</p>
+        ${input.greeting ? `<p style="margin:0 0 16px;font-size:15px;line-height:1.65;color:#333333;">${input.greeting}</p>` : ''}
         ${renderBlocksHtml(input.blocks, input.brand)}
         ${
           input.cta
             ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:6px 0 22px;">
-                 <tr><td style="background:${primary};border-radius:10px;">
+                 <tr><td style="background:${primary};border-radius:999px;">
                    <a href="${esc(input.cta.url)}" style="display:inline-block;padding:13px 26px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;font-weight:600;color:#ffffff;text-decoration:none;">${esc(input.cta.label)}</a>
                  </td></tr>
                </table>
-               <p style="margin:0 0 20px;font-size:12px;line-height:1.6;color:#68738f;">If the button does not work, paste this into your browser:<br><span style="color:${primary};word-break:break-all;">${esc(input.cta.url)}</span></p>`
+               <p style="margin:0 0 20px;font-size:12px;line-height:1.6;color:#6b6b6b;">If the button does not work, paste this into your browser:<br><span style="color:${primary};word-break:break-all;">${esc(input.cta.url)}</span></p>`
             : ''
         }
-        <p style="margin:22px 0 0;font-size:15px;line-height:1.65;color:#333d55;">${esc(input.signOff ?? 'Best regards,')}<br><strong style="color:#1a2338;">The ${esc(input.brand.programName)} team</strong></p>
+        <p style="margin:22px 0 0;font-size:15px;line-height:1.65;color:#333333;">${esc(input.signOff ?? 'Best regards,')}<br><strong style="color:#1d1d1d;">The ${esc(input.brand.programName)} team</strong></p>
       </td></tr>
 
       <tr><td style="padding:22px 32px 28px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
-        <div style="height:1px;background:#e3e9f5;margin:0 0 16px;"></div>
-        ${input.footerNote ? `<p style="margin:0 0 10px;font-size:12px;line-height:1.6;color:#68738f;">${input.footerNote}</p>` : ''}
-        <p style="margin:0 0 6px;font-size:12px;line-height:1.6;color:#68738f;">
+        <div style="height:1px;background:#e5e5e5;margin:0 0 16px;"></div>
+        ${input.footerNote ? `<p style="margin:0 0 10px;font-size:12px;line-height:1.6;color:#6b6b6b;">${input.footerNote}</p>` : ''}
+        <p style="margin:0 0 6px;font-size:12px;line-height:1.6;color:#6b6b6b;">
           Questions? Reply to this email or write to
           <a href="mailto:${esc(input.brand.contactEmail)}" style="color:${primary};text-decoration:none;">${esc(input.brand.contactEmail)}</a>.
           A human reads it.
         </p>
-        <p style="margin:0;font-size:11px;line-height:1.6;color:#a3adc7;">
-          Sent by T-Hub HackOps on behalf of ${esc(input.brand.organizationName)} ·
-          <a href="${esc(input.brand.micrositeUrl)}" style="color:#a3adc7;">Program page</a>
+        <p style="margin:0;font-size:11px;line-height:1.6;color:#a3a3a3;">
+          Sent by T-Hub Innovation Challenges${input.brand.organizationName === 'T-Hub' ? '' : ` on behalf of ${esc(input.brand.organizationName)}`} ·
+          <a href="${esc(input.brand.micrositeUrl)}" style="color:#a3a3a3;">${input.brand.organizationName === 'T-Hub' ? 'T-Hub Innovation Challenges' : 'Program page'}</a>
         </p>
       </td></tr>
 
@@ -279,7 +284,7 @@ export function renderTemplate(
         blocks: [
           {
             kind: 'p',
-            text: `You are registered on T-Hub HackOps, the platform ${esc(b.organizationName)} is running <strong>${esc(b.programName)}</strong> on. Everything for the program lives here — the challenges, your team, your submission, and the result.`,
+            text: `You are registered on T-Hub Innovation Challenges, the platform ${esc(b.organizationName)} is running <strong>${esc(b.programName)}</strong> on. Everything for the program lives here — the challenges, your team, your submission, and the result.`,
           },
           {
             kind: 'list',
@@ -566,4 +571,84 @@ export function renderTemplate(
       return { subject: ctx.subject || `How was ${b.programName}?`, ...s }
     }
   }
+}
+
+// ── account created ──────────────────────────────────────────────────────────
+
+export type AccountAudience = 'HOST' | 'SOLVER' | 'INVITED'
+
+export interface AccountEmailInput {
+  brand: BrandTokens
+  name: string
+  email: string
+  audience: AccountAudience
+  /** e.g. "Government" for a host, "Startup" for a solver, the role label for INVITED. */
+  accountType: string
+  organisation?: string | null
+}
+
+/**
+ * Sent once, when an account is created. Never contains a password: hosts and solvers
+ * chose their own, and an admin-created account gets its sign-in details from a person.
+ */
+export function renderAccountCreated(input: AccountEmailInput): RenderedEmail {
+  const b = input.brand
+  const link = (path: string) => `${b.baseUrl.replace(/\/$/, '')}${path}`
+  const facts: Array<[string, string]> = [
+    ['Sign-in email', esc(input.email)],
+    ['Account type', esc(input.accountType)],
+    ...(input.organisation ? [['Organisation', esc(input.organisation)] as [string, string]] : []),
+  ]
+
+  const byAudience: Record<AccountAudience, { lead: string; steps: string[]; cta: { label: string; url: string } }> = {
+    HOST: {
+      lead: `Your ${esc(input.accountType.toLowerCase())} account${input.organisation ? ` for <strong>${esc(input.organisation)}</strong>` : ''} is ready. You can now bring problem statements to T-Hub and run them as open innovation challenges.`,
+      steps: [
+        'Complete your organisation profile',
+        'File your problem statement',
+        'A T-Hub SPOC reviews it and agrees the terms with you',
+        'Once approved, it goes live with its own microsite and call for applications',
+      ],
+      cta: { label: 'Complete your profile', url: link('/corporate/profile') },
+    },
+    SOLVER: {
+      lead: 'Your solver profile is ready. Real problem statements from corporates, governments and universities are waiting for the people who can solve them.',
+      steps: [
+        'Browse the open challenges',
+        'Apply with your idea before the last date',
+        'Get shortlisted and build with mentors and the host’s experts',
+        'Win prizes, recognition and paid pilots',
+      ],
+      cta: { label: 'Explore challenges', url: link('/explore') },
+    },
+    INVITED: {
+      lead: `The T-Hub team has created an account for you on T-Hub Innovation Challenges as <strong>${esc(input.accountType)}</strong>.`,
+      steps: [
+        'Your T-Hub contact will share your sign-in details',
+        'Sign in and change your password straight away',
+        'Your dashboard shows everything assigned to you',
+      ],
+      cta: { label: 'Sign in', url: link('/login') },
+    },
+  }
+  const a = byAudience[input.audience]
+
+  const s = shell({
+    brand: b,
+    preheader: 'Your T-Hub Innovation Challenges account is ready.',
+    heading: 'Welcome to T-Hub Innovation Challenges',
+    greeting: `Hello ${esc(input.name || 'there')},`,
+    blocks: [
+      { kind: 'p', text: a.lead },
+      { kind: 'facts', rows: facts },
+      { kind: 'list', title: 'What happens next', items: a.steps },
+      {
+        kind: 'callout',
+        text: 'For your security, T-Hub never sends passwords by email. If you did not create this account, reply to this email and we will close it.',
+      },
+    ],
+    cta: a.cta,
+    signOff: 'Welcome aboard,',
+  })
+  return { subject: 'Welcome to T-Hub Innovation Challenges', ...s }
 }
