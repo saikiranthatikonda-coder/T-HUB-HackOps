@@ -25,9 +25,9 @@ const VARIANTS: Record<Variant, string> = {
 }
 
 const SIZES: Record<Size, string> = {
-  sm: 'h-8 px-3 text-[13px] gap-1.5 rounded-lg',
-  md: 'h-9.5 px-4 text-sm gap-2 rounded-[10px]',
-  lg: 'h-11 px-5 text-[15px] gap-2 rounded-xl',
+  sm: 'h-8 px-3.5 text-[13px] gap-1.5 rounded-full',
+  md: 'h-9.5 px-5 text-sm gap-2 rounded-full',
+  lg: 'h-11 px-6 text-[15px] gap-2 rounded-full',
 }
 
 const BASE =

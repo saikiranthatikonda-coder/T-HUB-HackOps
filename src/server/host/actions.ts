@@ -26,7 +26,9 @@ import {
   TECH_DOMAIN_LABELS,
   csvList,
   isHex,
-  paletteFor,
+  HOST_KINDS,
+  THUB_ORANGE,
+  THUB_RED,
 } from '@/lib/constants/host'
 
 /**
@@ -79,8 +81,9 @@ async function uniqueProgramSlug(name: string): Promise<string> {
 const registerSchema = z
   .object({
     event: z.string().optional(),
-    companyName: z.string().trim().min(2, 'Enter your company name.').max(160),
-    industry: z.string().trim().min(2, 'Enter your industry.').max(80),
+    kind: z.preprocess(blank, z.enum(HOST_KINDS).optional()),
+    companyName: z.string().trim().min(2, 'Enter your organisation name.').max(160),
+    industry: z.string().trim().min(2, 'Enter your industry or sector.').max(80),
     website: optional(200),
     city: optional(80),
     size: z.preprocess(blank, z.enum(COMPANY_SIZES).optional()),
@@ -120,7 +123,7 @@ export async function registerCorporateAction(_prev: HostState, formData: FormDa
       data: {
         name: input.companyName,
         slug: await uniqueOrgSlug(input.companyName),
-        kind: 'CORPORATE',
+        kind: input.kind ?? 'CORPORATE',
         industry: input.industry,
         website: input.website || null,
         city: input.city || null,
@@ -348,9 +351,10 @@ export async function launchChallengeAction(_prev: HostState, formData: FormData
     const host = intake.organization
     const organizationId = host?.id ?? intake.program.organizationId
     const hostName = host?.name ?? 'Our corporate partner'
-    const fallback = paletteFor(intake.id)
-    const brandPrimary = isHex(input.brandPrimary) ? input.brandPrimary : isHex(host?.brandColor) ? host!.brandColor! : fallback.primary
-    const brandAccent = isHex(input.brandAccent) ? input.brandAccent : fallback.accent
+    // Every microsite is T-Hub-led: T-Hub red is the primary colour, and the host's own
+    // brand colour (if any) is the accent. The SPOC can still override both at launch.
+    const brandPrimary = isHex(input.brandPrimary) ? input.brandPrimary : THUB_RED
+    const brandAccent = isHex(input.brandAccent) ? input.brandAccent : isHex(host?.brandColor) ? host!.brandColor! : THUB_ORANGE
     const prizeMinor = Math.round((input.prizePool ?? (intake.prizePoolMinor ?? 0) / 100) * 100)
     const who = eligibilityText(intake.eligibility)
     const slug = await uniqueProgramSlug(input.programName)

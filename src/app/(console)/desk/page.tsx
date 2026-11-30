@@ -105,7 +105,7 @@ export default async function ChallengeDeskPage() {
       <PageHeader
         eyebrow="T-Hub"
         title="Challenge Desk"
-        description="Every company challenge, from the problem statement to the heroes who solve it. Approve, launch, screen, evaluate."
+        description="Every challenge from corporates, governments and universities, from the problem statement to the heroes who solve it."
         actions={
           <>
             <ButtonLink href="/" variant="secondary">
@@ -136,10 +136,10 @@ export default async function ChallengeDeskPage() {
           <PanelHeader
             icon={<Inbox className="size-4" />}
             title="1 · Approve & launch"
-            description="Problem statements companies have filed. Open one to review, agree terms and launch its microsite."
+            description="Problem statements hosts have filed. Open one to review, agree terms and launch its microsite."
           />
           <PanelBody className="space-y-2.5">
-            {awaiting.length === 0 && <p className="text-[13px] text-ink-400">Nothing waiting. New statements land here the moment a company files one.</p>}
+            {awaiting.length === 0 && <p className="text-[13px] text-ink-400">Nothing waiting. New statements land here the moment a host files one.</p>}
             {awaiting.map((i) => {
               const gaps = i.organization ? companyProfileGaps(i.organization).length : 0
               return (
@@ -296,9 +296,9 @@ export default async function ChallengeDeskPage() {
 
         {/* New companies */}
         <Panel>
-          <PanelHeader icon={<Building2 className="size-4" />} title="New companies" description="Signed up from the home page." />
+          <PanelHeader icon={<Building2 className="size-4" />} title="New hosts" description="Corporates, governments and universities signed up from the home page." />
           <PanelBody className="space-y-2">
-            {newCompanies.length === 0 && <p className="text-[13px] text-ink-400">No self-registered companies yet.</p>}
+            {newCompanies.length === 0 && <p className="text-[13px] text-ink-400">No self-registered hosts yet.</p>}
             {newCompanies.map((o) => {
               const gaps = companyProfileGaps(o).length
               return (

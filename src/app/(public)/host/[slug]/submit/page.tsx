@@ -32,8 +32,8 @@ export default async function SubmitChallengePage({ params }: { params: Promise<
 
   return (
     <PublicFrame
-      primary={hex(org?.brandColor ?? event.brandPrimary, '#5a3ce6')}
-      accent={hex(event.brandAccent, '#ff5a1f')}
+      primary={hex(org?.brandColor ?? event.brandPrimary, '#f03430')}
+      accent={hex(event.brandAccent, '#ef4823')}
       kicker={
         <>
           <Pill accent>{event.name}</Pill>

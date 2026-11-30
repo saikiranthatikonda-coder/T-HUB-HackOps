@@ -30,7 +30,7 @@ import {
 } from '@/lib/constants/domain'
 import { ConvertPanel, CurationPanel, StatusPanel } from './ReviewPanels'
 import { LaunchPanel, WallPanel, type LaunchDefaults } from './LaunchPanels'
-import { eligibilityText, isHex, paletteFor } from '@/lib/constants/host'
+import { eligibilityText, isHex, THUB_ORANGE, THUB_RED } from '@/lib/constants/host'
 
 export const dynamic = 'force-dynamic'
 
@@ -105,7 +105,6 @@ export default async function IntakeDetailPage({
     start.setDate(start.getDate() + 5)
     start.setHours(10, 0, 0, 0)
     const end = new Date(start.getTime() + (hours[intake.preferredDuration ?? ''] ?? 48) * 3600 * 1000)
-    const palette = paletteFor(intake.id)
     const hostName = intake.organization?.name ?? 'Corporate'
     launchDefaults = {
       programName: intake.title,
@@ -118,8 +117,8 @@ export default async function IntakeDetailPage({
       startAt: start.toISOString(),
       endAt: end.toISOString(),
       prizePool: intake.prizePoolMinor ? intake.prizePoolMinor / 100 : null,
-      brandPrimary: isHex(intake.organization?.brandColor) ? intake.organization!.brandColor! : palette.primary,
-      brandAccent: palette.accent,
+      brandPrimary: THUB_RED,
+      brandAccent: isHex(intake.organization?.brandColor) ? intake.organization!.brandColor! : THUB_ORANGE,
     }
   }
 

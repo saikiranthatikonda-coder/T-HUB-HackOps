@@ -54,8 +54,8 @@ export function BrandingEditor({
   }
 }) {
   const [state, action] = useActionState(saveBrandingAction, initial)
-  const [primary, setPrimary] = useState(defaults.brandPrimary || '#5a3ce6')
-  const [accent, setAccent] = useState(defaults.brandAccent || '#ff5a1f')
+  const [primary, setPrimary] = useState(defaults.brandPrimary || '#f03430')
+  const [accent, setAccent] = useState(defaults.brandAccent || '#ef4823')
 
   return (
     <Panel>

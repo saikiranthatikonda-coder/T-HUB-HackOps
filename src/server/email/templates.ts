@@ -71,7 +71,7 @@ export type Block =
   | { kind: 'divider' }
 
 function renderBlocksHtml(blocks: Block[], brand: BrandTokens): string {
-  const primary = safe(brand.primary, '#5a3ce6')
+  const primary = safe(brand.primary, '#f03430')
   return blocks
     .map((b) => {
       switch (b.kind) {
@@ -132,8 +132,8 @@ function renderBlocksText(blocks: Block[]): string {
 }
 
 export function shell(input: ShellInput): { html: string; text: string } {
-  const primary = safe(input.brand.primary, '#5a3ce6')
-  const accent = safe(input.brand.accent, '#ff5a1f')
+  const primary = safe(input.brand.primary, '#f03430')
+  const accent = safe(input.brand.accent, '#ef4823')
 
   const html = `<!doctype html>
 <html lang="en">

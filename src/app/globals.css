@@ -27,57 +27,57 @@
 
 @theme {
   /* ── ink: text → surface, light mode ────────────────────────────────────── */
-  --color-ink-950: #f1f4fb; /* app ground            */
-  --color-ink-900: #f7f9fd; /* raised ground / bars  */
+  --color-ink-950: #f3f3f3; /* app ground            */
+  --color-ink-900: #f8f8f8; /* raised ground / bars  */
   --color-ink-850: #ffffff; /* panel                 */
-  --color-ink-800: #f4f7fd; /* panel hover / inset   */
-  --color-ink-750: #eef2fa; /* subtle fill           */
-  --color-ink-700: #e3e9f5; /* hairline border       */
-  --color-ink-600: #d2daec; /* strong border / ring  */
-  --color-ink-500: #a3adc7; /* icon, disabled        */
-  --color-ink-400: #68738f; /* muted text            */
-  --color-ink-300: #505b76; /* secondary text        */
-  --color-ink-200: #333d55; /* body text             */
-  --color-ink-100: #1a2338; /* strong text           */
-  --color-ink-50: #0c1425; /* headings              */
+  --color-ink-800: #f6f6f6; /* panel hover / inset   */
+  --color-ink-750: #efefef; /* subtle fill           */
+  --color-ink-700: #e5e5e5; /* hairline border       */
+  --color-ink-600: #d6d6d6; /* strong border / ring  */
+  --color-ink-500: #a3a3a3; /* icon, disabled        */
+  --color-ink-400: #6b6b6b; /* muted text            */
+  --color-ink-300: #4d4d4d; /* secondary text        */
+  --color-ink-200: #333333; /* body text             */
+  --color-ink-100: #1d1d1d; /* strong text           */
+  --color-ink-50: #111111; /* headings              */
 
   /* ── paper surfaces (public microsite) ──────────────────────────────────── */
   --color-paper-50: #ffffff;
-  --color-paper-100: #fbfcfe;
-  --color-paper-200: #f4f6fc;
-  --color-paper-300: #e7ecf7;
-  --color-paper-400: #d4dcee;
+  --color-paper-100: #fafafa;
+  --color-paper-200: #f3f3f3;
+  --color-paper-300: #e8e8e8;
+  --color-paper-400: #d6d6d6;
 
   /* ── brand: iris ────────────────────────────────────────────────────────── */
-  --color-brand-50: #f2f2ff;
-  --color-brand-100: #e8e7ff;
-  --color-brand-200: #d3d1ff;
-  --color-brand-300: #b3aeff;
-  --color-brand-400: #8f83ff;
-  --color-brand-500: #6d55f5;
-  --color-brand-600: #5a3ce6;
-  --color-brand-700: #4b2ec8;
-  --color-brand-800: #3e29a2;
-  --color-brand-900: #352680;
-  --color-brand-950: #20154f;
+  --color-brand-50: #fff1f0;
+  --color-brand-100: #ffe1df;
+  --color-brand-200: #ffc7c4;
+  --color-brand-300: #ff9e99;
+  --color-brand-400: #f8665f;
+  --color-brand-500: #f03430;
+  --color-brand-600: #d8231f;
+  --color-brand-700: #b51b18;
+  --color-brand-800: #951a17;
+  --color-brand-900: #7b1a18;
+  --color-brand-950: #430807;
 
   /* ── accent: azure (the far end of every gradient) ──────────────────────── */
-  --color-azure-300: #7cc4fd;
-  --color-azure-400: #3ba6fb;
-  --color-azure-500: #1189ea;
-  --color-azure-600: #036cc7;
+  --color-azure-300: #f58a73;
+  --color-azure-400: #e2412f;
+  --color-azure-500: #c8261f;
+  --color-azure-600: #a31c17;
 
   /* ── signal: T-Hub orange (live state + primary action) ─────────────────── */
-  --color-signal-50: #fff4ed;
-  --color-signal-100: #ffe6d5;
-  --color-signal-200: #ffc8a9;
-  --color-signal-300: #ffa172;
-  --color-signal-400: #ff7038;
-  --color-signal-500: #ff5a1f;
-  --color-signal-600: #f03e00;
-  --color-signal-700: #c72d02;
-  --color-signal-800: #9e250b;
-  --color-signal-900: #7f230c;
+  --color-signal-50: #fff3ee;
+  --color-signal-100: #ffe3d6;
+  --color-signal-200: #ffc3ab;
+  --color-signal-300: #ff9a74;
+  --color-signal-400: #f86a3f;
+  --color-signal-500: #ef4823;
+  --color-signal-600: #d93414;
+  --color-signal-700: #b42612;
+  --color-signal-800: #902216;
+  --color-signal-900: #761f15;
 
   /* ── categorical series palette ─────────────────────────────────────────
    * Eight fixed hues in a fixed order — the order IS the colourblind-safety
@@ -125,7 +125,7 @@
 
   /* ── type ───────────────────────────────────────────────────────────────── */
   --font-sans:
-    var(--font-inter), ui-sans-serif, system-ui, 'Segoe UI Variable Text', 'Segoe UI',
+    var(--font-poppins), ui-sans-serif, system-ui, 'Segoe UI Variable Text', 'Segoe UI',
     Roboto, Helvetica, Arial, sans-serif;
   --font-mono:
     var(--font-mono-face), ui-monospace, 'Cascadia Mono', 'Segoe UI Mono', Consolas,
@@ -136,10 +136,10 @@
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
   /* ── elevation ──────────────────────────────────────────────────────────── */
-  --shadow-e1: 0 1px 2px rgba(16, 26, 56, 0.05), 0 1px 3px rgba(16, 26, 56, 0.04);
-  --shadow-e2: 0 2px 4px rgba(16, 26, 56, 0.05), 0 6px 16px -4px rgba(16, 26, 56, 0.08);
-  --shadow-e3: 0 4px 8px rgba(16, 26, 56, 0.06), 0 16px 32px -8px rgba(16, 26, 56, 0.12);
-  --shadow-e4: 0 8px 16px rgba(16, 26, 56, 0.07), 0 32px 64px -16px rgba(16, 26, 56, 0.18);
+  --shadow-e1: 0 1px 2px rgba(17, 17, 17, 0.05), 0 1px 3px rgba(17, 17, 17, 0.04);
+  --shadow-e2: 0 2px 4px rgba(17, 17, 17, 0.05), 0 6px 16px -4px rgba(17, 17, 17, 0.08);
+  --shadow-e3: 0 4px 8px rgba(17, 17, 17, 0.06), 0 16px 32px -8px rgba(17, 17, 17, 0.12);
+  --shadow-e4: 0 8px 16px rgba(17, 17, 17, 0.07), 0 32px 64px -16px rgba(17, 17, 17, 0.18);
 }
 
 @layer base {
@@ -297,8 +297,8 @@
     position: relative;
     isolation: isolate;
     background:
-      radial-gradient(60rem 30rem at 12% -10%, rgba(109, 85, 245, 0.22), transparent 60%),
-      radial-gradient(48rem 28rem at 92% 4%, rgba(59, 166, 251, 0.2), transparent 62%),
+      radial-gradient(60rem 30rem at 12% -10%, rgba(240, 52, 48, 0.16), transparent 60%),
+      radial-gradient(48rem 28rem at 92% 4%, rgba(239, 72, 35, 0.14), transparent 62%),
       radial-gradient(40rem 26rem at 62% 96%, rgba(255, 90, 31, 0.13), transparent 64%),
       linear-gradient(180deg, #fbfcff 0%, var(--color-ink-950) 100%);
   }
@@ -307,8 +307,8 @@
     position: relative;
     isolation: isolate;
     background:
-      radial-gradient(52rem 32rem at 8% 0%, rgba(143, 131, 255, 0.5), transparent 58%),
-      radial-gradient(46rem 30rem at 96% 10%, rgba(59, 166, 251, 0.42), transparent 60%),
+      radial-gradient(52rem 32rem at 8% 0%, rgba(240, 52, 48, 0.42), transparent 58%),
+      radial-gradient(46rem 30rem at 96% 10%, rgba(239, 72, 35, 0.34), transparent 60%),
       radial-gradient(38rem 28rem at 70% 104%, rgba(255, 112, 56, 0.34), transparent 62%),
       linear-gradient(135deg, #2a1d6b 0%, #241a5e 42%, #16123c 100%);
   }
@@ -316,8 +316,8 @@
   /* Hairline grid used behind heroes and section headers. */
   .grid-veil {
     background-image:
-      linear-gradient(to right, rgba(12, 20, 37, 0.045) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(12, 20, 37, 0.045) 1px, transparent 1px);
+      linear-gradient(to right, rgba(17, 17, 17, 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(17, 17, 17, 0.045) 1px, transparent 1px);
     background-size: 56px 56px;
   }
 
@@ -354,13 +354,7 @@
   /* ── type treatments ────────────────────────────────────────────────────── */
 
   .text-gradient {
-    background: linear-gradient(
-      108deg,
-      var(--color-brand-600) 0%,
-      var(--color-brand-500) 30%,
-      var(--color-azure-500) 62%,
-      var(--color-signal-500) 100%
-    );
+    background: linear-gradient(108deg, var(--color-brand-500) 0%, var(--color-signal-500) 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -384,7 +378,7 @@
     background: linear-gradient(160deg, var(--color-brand-500), var(--color-brand-700));
     color: #fff;
     box-shadow:
-      0 6px 14px -4px rgba(90, 60, 230, 0.5),
+      0 6px 14px -4px rgba(240, 52, 48, 0.42),
       inset 0 1px 0 0 rgba(255, 255, 255, 0.34);
   }
 
@@ -403,8 +397,8 @@
     background: linear-gradient(135deg, var(--color-brand-500) 0%, var(--color-brand-600) 48%, var(--color-azure-600) 100%);
     color: #fff;
     box-shadow:
-      0 1px 2px rgba(32, 21, 79, 0.24),
-      0 8px 20px -8px rgba(90, 60, 230, 0.55),
+      0 1px 2px rgba(17, 17, 17, 0.2),
+      0 8px 20px -8px rgba(240, 52, 48, 0.45),
       inset 0 1px 0 0 rgba(255, 255, 255, 0.26);
   }
   .grad-primary:hover {

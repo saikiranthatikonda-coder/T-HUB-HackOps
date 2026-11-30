@@ -46,8 +46,8 @@ export default async function ExplorePage({
     <div className="min-h-dvh bg-paper-100 text-ink-50">
       <SiteHeader signedIn={Boolean(actor)} home={home} dark />
 
-      <section className="relative overflow-hidden bg-[#07061a] text-white">
-        <div className="absolute inset-0" style={{ background: 'radial-gradient(48rem 26rem at 8% -10%, #5a3ce6aa, transparent 62%), radial-gradient(40rem 24rem at 95% 0%, #ff5a1f88, transparent 60%)' }} />
+      <section className="relative overflow-hidden bg-[#0a0a0a] text-white">
+        <div className="absolute inset-0" style={{ background: 'radial-gradient(48rem 26rem at 8% -10%, #f03430aa, transparent 62%), radial-gradient(40rem 24rem at 95% 0%, #ef482388, transparent 60%)' }} />
         <div className="grid-veil-light absolute inset-0 opacity-50" />
         <div className="relative mx-auto max-w-7xl px-4 pt-14 pb-12 sm:px-6">
           {welcome && (
@@ -57,7 +57,7 @@ export default async function ExplorePage({
           )}
           <h1 className="text-4xl font-semibold tracking-tight sm:text-6xl">Challenges</h1>
           <p className="mt-3 max-w-2xl text-[16px] text-white/70">
-            Real problem statements from companies, approved and run by T-Hub. Apply with your idea before the last date.
+            Real problem statements from corporates, governments and universities, approved and run by T-Hub. Apply with your idea before the last date.
           </p>
           <form method="get" className="mt-7 flex max-w-xl gap-2">
             {filter.key !== 'open' && <input type="hidden" name="status" value={filter.key} />}
@@ -66,11 +66,11 @@ export default async function ExplorePage({
               <input
                 name="q"
                 defaultValue={q}
-                placeholder="Search by keyword, company or industry"
+                placeholder="Search by keyword, host or sector"
                 className="h-12 w-full rounded-xl bg-white/10 pr-4 pl-10 text-[15px] text-white ring-1 ring-white/20 placeholder:text-white/45 focus:ring-2 focus:ring-[#ff8a3d] focus:outline-none"
               />
             </div>
-            <button type="submit" className="h-12 rounded-xl bg-white px-5 text-[14px] font-semibold text-[#1a1033]">Search</button>
+            <button type="submit" className="h-12 rounded-xl bg-white px-5 text-[14px] font-semibold text-[#1c1c1c]">Search</button>
           </form>
         </div>
       </section>
@@ -95,7 +95,7 @@ export default async function ExplorePage({
           <div className="rounded-3xl border-2 border-dashed border-paper-300 p-14 text-center">
             <p className="text-xl font-semibold">No {filter.key === 'all' ? '' : PUBLIC_STATE_LABELS[filter.states[0]].toLowerCase() + ' '}challenges{query ? ` matching “${q}”` : ''}.</p>
             <p className="mt-1 text-ink-400">
-              {filter.key === 'open' ? 'New challenges open as companies file them. Check back soon — or ' : 'Try '}
+              {filter.key === 'open' ? 'New challenges open as hosts file them. Check back soon — or ' : 'Try '}
               <Link href="/explore?status=all" className="text-signal-500">see all challenges</Link>.
             </p>
           </div>

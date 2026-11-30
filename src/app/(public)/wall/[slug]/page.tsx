@@ -67,20 +67,20 @@ export default async function ChallengeWallPage({ params }: { params: Promise<{ 
   const hostUrl = `${origin.replace(/^https?:\/\//, '')}/host/${slug}`
 
   const hex = (v: string | null, f: string) => (v && /^#[0-9a-fA-F]{6}$/.test(v) ? v : f)
-  const primary = hex(event.brandPrimary, '#5a3ce6')
-  const accent = hex(event.brandAccent, '#ff5a1f')
+  const primary = hex(event.brandPrimary, '#f03430')
+  const accent = hex(event.brandAccent, '#ef4823')
   const fresh = Date.now() - 15 * 60 * 1000
 
   return (
     <div
       className="wall relative min-h-dvh overflow-hidden text-white"
-      style={{ '--wp': primary, '--wa': accent, background: '#0a0920' } as React.CSSProperties}
+      style={{ '--wp': primary, '--wa': accent, background: '#0a0a0a' } as React.CSSProperties}
     >
       <style>{`
         .wall-aurora { position:absolute; inset:-20%; filter: blur(60px); opacity:.55;
           background: radial-gradient(40% 40% at 20% 20%, var(--wp), transparent 70%),
                       radial-gradient(35% 35% at 80% 10%, var(--wa), transparent 70%),
-                      radial-gradient(40% 40% at 60% 90%, color-mix(in oklab, var(--wp) 60%, #22d3ee), transparent 70%);
+                      radial-gradient(40% 40% at 60% 90%, color-mix(in oklab, var(--wp) 60%, #ffb347), transparent 70%);
           animation: wall-drift 24s ease-in-out infinite alternate; }
         @keyframes wall-drift { from { transform: translate3d(-3%, -2%, 0) rotate(0deg); } to { transform: translate3d(3%, 2%, 0) rotate(8deg); } }
         @keyframes wall-in { from { opacity:0; transform: translateY(14px) scale(.98); } to { opacity:1; transform:none; } }

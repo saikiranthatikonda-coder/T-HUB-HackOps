@@ -7,8 +7,8 @@ import { LogoMark } from '@/components/brand/Logo'
  * Colours arrive as validated hex and enter only through CSS custom properties.
  */
 export function PublicFrame({
-  primary = '#5a3ce6',
-  accent = '#ff5a1f',
+  primary = '#f03430',
+  accent = '#ef4823',
   kicker,
   title,
   subtitle,
@@ -47,7 +47,7 @@ export function PublicFrame({
           style={{
             background: `radial-gradient(52rem 32rem at 10% -10%, color-mix(in oklab, var(--site-primary) 82%, transparent), transparent 62%),
                          radial-gradient(44rem 28rem at 92% 6%, color-mix(in oklab, var(--site-accent) 55%, transparent), transparent 60%),
-                         linear-gradient(140deg, #171334 0%, #100e2b 58%, #0b0a1f 100%)`,
+                         linear-gradient(140deg, #1a1a1a 0%, #121212 58%, #0a0a0a 100%)`,
           }}
         />
         <div className="grid-veil-light absolute inset-0" />

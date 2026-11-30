@@ -38,10 +38,14 @@ export function eligibilityText(csv: string | null | undefined): string {
  * Paired brand colours for a launched microsite when the company gave none. Each pair was
  * chosen to read well as a gradient on the dark hero and as an accent on white.
  */
+/** T-Hub's brand red (t-hub.co accent) and the logo's orange. */
+export const THUB_RED = '#f03430'
+export const THUB_ORANGE = '#ef4823'
+
 export const MICROSITE_PALETTES: Array<{ primary: string; accent: string }> = [
-  { primary: '#5a3ce6', accent: '#ff5a1f' },
+  { primary: '#f03430', accent: '#ef4823' },
   { primary: '#0f766e', accent: '#f59e0b' },
-  { primary: '#1d4ed8', accent: '#22d3ee' },
+  { primary: '#1d4ed8', accent: '#ffb347' },
   { primary: '#be185d', accent: '#fb923c' },
   { primary: '#4338ca', accent: '#34d399' },
   { primary: '#b45309', accent: '#7c3aed' },
@@ -103,11 +107,100 @@ export function companyProfileGaps(org: {
 }): string[] {
   const gaps: string[] = []
   if (!org.industry) gaps.push('Industry')
-  if (!org.about || org.about.length < 40) gaps.push('About the company')
+  if (!org.about || org.about.length < 40) gaps.push('About')
   if (!org.website) gaps.push('Website')
   if (!org.city) gaps.push('Headquarters city')
   if (!org.contactName || !org.contactDesignation || !org.contactPhone) gaps.push('SPOC name, designation and phone')
   if (!org.logoUrl) gaps.push('Logo')
   if (!org.focusAreas) gaps.push('Innovation focus areas')
   return gaps
+}
+
+// ───────────────────────── who can host a challenge ─────────────────────────
+//
+// Corporates, governments and universities all bring problems. They share one account
+// type (an Organization); `kind` picks the wording so a district collector is not asked
+// for a "company name" and a university is not asked for its revenue.
+
+export const HOST_KINDS = ['CORPORATE', 'GOVERNMENT', 'ACADEMIC'] as const
+export type HostKind = (typeof HOST_KINDS)[number]
+
+export function isHostKind(v: unknown): v is HostKind {
+  return typeof v === 'string' && (HOST_KINDS as readonly string[]).includes(v)
+}
+
+export interface HostCopy {
+  label: string
+  short: string
+  blurb: string
+  noun: string
+  nameLabel: string
+  namePlaceholder: string
+  sectorLabel: string
+  sectorPlaceholder: string
+  registrationLabel: string
+  sizeLabel: string
+  sizeUnit: string
+  showRevenue: boolean
+  aboutLabel: string
+  designationPlaceholder: string
+  emailLabel: string
+}
+
+export const HOST_COPY: Record<HostKind, HostCopy> = {
+  CORPORATE: {
+    label: 'Corporate',
+    short: 'Corporate',
+    blurb: 'Enterprises, PSUs and MNCs with business problems to solve.',
+    noun: 'company',
+    nameLabel: 'Company name',
+    namePlaceholder: 'Acme Power Ltd',
+    sectorLabel: 'Industry',
+    sectorPlaceholder: 'Energy, Banking, Healthcare…',
+    registrationLabel: 'CIN / GSTIN',
+    sizeLabel: 'Company size',
+    sizeUnit: 'employees',
+    showRevenue: true,
+    aboutLabel: 'About the company',
+    designationPlaceholder: 'Head of Innovation',
+    emailLabel: 'Work email',
+  },
+  GOVERNMENT: {
+    label: 'Government',
+    short: 'Government',
+    blurb: 'Ministries, state departments, agencies and city bodies.',
+    noun: 'department',
+    nameLabel: 'Department / agency name',
+    namePlaceholder: 'Department of Transport, Telangana',
+    sectorLabel: 'Sector',
+    sectorPlaceholder: 'Transport, Health, Agriculture, Urban governance…',
+    registrationLabel: 'Ministry / parent department',
+    sizeLabel: 'Staff strength',
+    sizeUnit: 'staff',
+    showRevenue: false,
+    aboutLabel: 'About the department',
+    designationPlaceholder: 'Joint Secretary / Commissioner',
+    emailLabel: 'Official email',
+  },
+  ACADEMIC: {
+    label: 'University / institution',
+    short: 'University',
+    blurb: 'Universities, research labs and academic institutions.',
+    noun: 'institution',
+    nameLabel: 'University / institution name',
+    namePlaceholder: 'Jawaharlal Nehru Technological University',
+    sectorLabel: 'Research focus',
+    sectorPlaceholder: 'Engineering, Life sciences, Agriculture…',
+    registrationLabel: 'AISHE code / UGC ID',
+    sizeLabel: 'Size (faculty and staff)',
+    sizeUnit: 'people',
+    showRevenue: false,
+    aboutLabel: 'About the institution',
+    designationPlaceholder: 'Dean of Research / Incubation head',
+    emailLabel: 'Institutional email',
+  },
+}
+
+export function hostCopy(kind: string | null | undefined): HostCopy {
+  return isHostKind(kind) ? HOST_COPY[kind] : HOST_COPY.CORPORATE
 }

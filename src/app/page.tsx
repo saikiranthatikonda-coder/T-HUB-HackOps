@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { GraduationCap, Landmark } from 'lucide-react'
 import {
   ArrowRight,
   BadgeCheck,
@@ -29,6 +30,12 @@ export const dynamic = 'force-dynamic'
  * page sends each through their own door, shows what is open right now, and celebrates
  * the people who already solved one.
  */
+const HOST_DOORS = [
+  { kind: 'CORPORATE', label: 'Corporate', icon: Building2 },
+  { kind: 'GOVERNMENT', label: 'Government', icon: Landmark },
+  { kind: 'ACADEMIC', label: 'University', icon: GraduationCap },
+] as const
+
 export default async function HomePage() {
   const [actor, challenges, stats, heroes, companies] = await Promise.all([
     getActor(),
@@ -66,10 +73,10 @@ export default async function HomePage() {
       <SiteHeader signedIn={Boolean(actor)} home={home} dark />
 
       {/* ═══════════════════════════════ HERO ═══════════════════════════════ */}
-      <section className="relative overflow-hidden bg-[#07061a] text-white">
-        <div className="th-blob" style={{ width: 720, height: 720, left: '-12%', top: '-30%', background: 'radial-gradient(circle, #6d3cf0 0%, transparent 65%)' }} />
-        <div className="th-blob" style={{ width: 640, height: 640, right: '-10%', top: '-20%', background: 'radial-gradient(circle, #ff5a1f 0%, transparent 62%)', animationDelay: '-6s' }} />
-        <div className="th-blob" style={{ width: 560, height: 560, left: '30%', bottom: '-45%', background: 'radial-gradient(circle, #14b8c4 0%, transparent 60%)', animationDelay: '-11s' }} />
+      <section className="relative overflow-hidden bg-[#0a0a0a] text-white">
+        <div className="th-blob" style={{ width: 720, height: 720, left: '-12%', top: '-30%', background: 'radial-gradient(circle, #f03430 0%, transparent 65%)' }} />
+        <div className="th-blob" style={{ width: 640, height: 640, right: '-10%', top: '-20%', background: 'radial-gradient(circle, #ef4823 0%, transparent 62%)', animationDelay: '-6s' }} />
+        <div className="th-blob" style={{ width: 560, height: 560, left: '30%', bottom: '-45%', background: 'radial-gradient(circle, #ffb347 0%, transparent 60%)', animationDelay: '-11s' }} />
         <div className="grid-veil-light absolute inset-0 opacity-50" />
         <div className="grid-floor absolute inset-x-0 bottom-0 h-72 opacity-80" />
 
@@ -84,14 +91,14 @@ export default async function HomePage() {
               <br />
               <span
                 className="th-sheen bg-clip-text text-transparent"
-                style={{ backgroundImage: 'linear-gradient(90deg, #ffb347, #ff5a1f, #ff3d8b, #8b5cf6, #22d3ee, #ffb347)' }}
+                style={{ backgroundImage: 'linear-gradient(90deg, #ffb347, #ef4823, #ff6a3d, #f03430, #ffb347, #ffb347)' }}
               >
                 Real heroes.
               </span>
             </h1>
             <p className="mx-auto mt-7 max-w-3xl text-[17px] leading-relaxed text-white/70 sm:text-xl">
-              Companies bring the problems that keep them up at night. T-Hub runs everything in between — from problem
-              statement to pilot. <br className="hidden sm:block" />
+              Corporates, governments and universities bring the problems that matter. T-Hub runs everything in
+              between — from problem statement to pilot. <br className="hidden sm:block" />
               Solved by India’s boldest{' '}
               <span className="th-words font-semibold text-white">
                 <span>
@@ -107,45 +114,51 @@ export default async function HomePage() {
 
           {/* the two doors */}
           <div className="mx-auto mt-12 grid max-w-5xl gap-5 [perspective:1200px] md:grid-cols-2">
-            <Link
-              href={actor ? '/corporate/challenges/new' : '/join?as=company'}
-              className="th-door group relative overflow-hidden rounded-3xl bg-white/[0.06] p-7 ring-1 ring-white/15 backdrop-blur-xl hover:shadow-[0_30px_80px_-30px_#ff5a1f]"
-            >
-              <div className="absolute -top-24 -right-24 size-64 rounded-full opacity-60 blur-3xl transition-opacity group-hover:opacity-100" style={{ background: 'radial-gradient(circle, #ff5a1f, transparent 70%)' }} />
+            <div className="th-door group relative overflow-hidden rounded-3xl bg-white/[0.06] p-7 ring-1 ring-white/15 backdrop-blur-xl hover:shadow-[0_30px_80px_-30px_#ef4823]">
+              <div className="absolute -top-24 -right-24 size-64 rounded-full opacity-60 blur-3xl transition-opacity group-hover:opacity-100" style={{ background: 'radial-gradient(circle, #ef4823, transparent 70%)' }} />
               <div className="relative">
-                <span className="grid size-12 place-items-center rounded-2xl bg-gradient-to-br from-[#ff8a3d] to-[#ff3d8b] shadow-lg">
+                <span className="grid size-12 place-items-center rounded-2xl bg-gradient-to-br from-[#ff8a3d] to-[#ff6a3d] shadow-lg">
                   <Building2 className="size-6" />
                 </span>
-                <p className="mt-5 text-[12px] font-semibold tracking-[0.18em] text-white/60 uppercase">For companies</p>
+                <p className="mt-5 text-[12px] font-semibold tracking-[0.18em] text-white/60 uppercase">For corporates, governments &amp; universities</p>
                 <h2 className="mt-1.5 text-3xl font-semibold tracking-tight">Post a challenge</h2>
                 <ul className="mt-4 space-y-2 text-[14px] text-white/75">
-                  {['File your problem in minutes', 'T-Hub approves and launches it with its own microsite', 'Meet the startups and talent who can solve it'].map((t) => (
+                  {['File your problem statement in minutes', 'T-Hub approves and launches it with its own microsite', 'Meet the startups, students and researchers who can solve it'].map((t) => (
                     <li key={t} className="flex gap-2"><BadgeCheck className="mt-0.5 size-4 shrink-0 text-[#ff9a5c]" />{t}</li>
                   ))}
                 </ul>
-                <span className="mt-6 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-[14px] font-semibold text-[#1a1033] transition-transform group-hover:translate-x-1">
-                  Bring your problem <ArrowRight className="size-4" />
-                </span>
+                <div className="mt-6 grid grid-cols-3 gap-2">
+                  {HOST_DOORS.map((d) => (
+                    <Link
+                      key={d.kind}
+                      href={actor ? '/corporate/challenges/new' : `/join?as=company&type=${d.kind}`}
+                      className="flex flex-col items-center gap-1.5 rounded-2xl bg-white/[0.08] px-2 py-3 text-center text-[12.5px] font-semibold text-white ring-1 ring-white/15 transition-colors hover:bg-white hover:text-[#111]"
+                    >
+                      <d.icon className="size-5" />
+                      {d.label}
+                    </Link>
+                  ))}
+                </div>
               </div>
-            </Link>
+            </div>
 
             <Link
               href={actor ? '/explore' : '/join?as=solver'}
-              className="th-door group relative overflow-hidden rounded-3xl bg-white/[0.06] p-7 ring-1 ring-white/15 backdrop-blur-xl hover:shadow-[0_30px_80px_-30px_#8b5cf6]"
+              className="th-door group relative overflow-hidden rounded-3xl bg-white/[0.06] p-7 ring-1 ring-white/15 backdrop-blur-xl hover:shadow-[0_30px_80px_-30px_#f03430]"
             >
-              <div className="absolute -top-24 -right-24 size-64 rounded-full opacity-60 blur-3xl transition-opacity group-hover:opacity-100" style={{ background: 'radial-gradient(circle, #8b5cf6, transparent 70%)' }} />
+              <div className="absolute -top-24 -right-24 size-64 rounded-full opacity-60 blur-3xl transition-opacity group-hover:opacity-100" style={{ background: 'radial-gradient(circle, #f03430, transparent 70%)' }} />
               <div className="relative">
-                <span className="grid size-12 place-items-center rounded-2xl bg-gradient-to-br from-[#8b5cf6] to-[#22d3ee] shadow-lg">
+                <span className="grid size-12 place-items-center rounded-2xl bg-gradient-to-br from-[#f03430] to-[#ffb347] shadow-lg">
                   <Rocket className="size-6" />
                 </span>
                 <p className="mt-5 text-[12px] font-semibold tracking-[0.18em] text-white/60 uppercase">For startups, students & innovators</p>
                 <h2 className="mt-1.5 text-3xl font-semibold tracking-tight">Solve a challenge</h2>
                 <ul className="mt-4 space-y-2 text-[14px] text-white/75">
-                  {['Work on real problems from real companies', 'Win prizes, mentoring and paid pilots', 'One profile for every challenge you take on'].map((t) => (
-                    <li key={t} className="flex gap-2"><BadgeCheck className="mt-0.5 size-4 shrink-0 text-[#a78bfa]" />{t}</li>
+                  {['Real problems from corporates, governments and universities', 'Win prizes, mentoring and paid pilots', 'One profile for every challenge you take on'].map((t) => (
+                    <li key={t} className="flex gap-2"><BadgeCheck className="mt-0.5 size-4 shrink-0 text-[#ff8a80]" />{t}</li>
                   ))}
                 </ul>
-                <span className="mt-6 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-[14px] font-semibold text-[#1a1033] transition-transform group-hover:translate-x-1">
+                <span className="mt-6 inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 text-[14px] font-semibold text-[#1c1c1c] transition-transform group-hover:translate-x-1">
                   Find a challenge <ArrowRight className="size-4" />
                 </span>
               </div>
@@ -160,7 +173,7 @@ export default async function HomePage() {
               [formatNumber(stats.solvers), 'Solvers on board'],
               [stats.prizeMinor > 0 ? formatMoney(stats.prizeMinor) : '—', 'In prizes'],
             ].map(([v, l]) => (
-              <div key={l} className="bg-[#0d0b26]/80 px-5 py-6 text-center backdrop-blur">
+              <div key={l} className="bg-[#0d0d0d]/80 px-5 py-6 text-center backdrop-blur">
                 <div className="text-3xl font-semibold tracking-tight tabular-nums sm:text-4xl">{v}</div>
                 <div className="mt-1.5 text-[11.5px] tracking-[0.14em] text-white/50 uppercase">{l}</div>
               </div>
@@ -196,7 +209,7 @@ export default async function HomePage() {
               <p className="eyebrow mb-2 text-signal-500">Call for applications</p>
               <h2 className="text-3xl font-semibold tracking-tight sm:text-5xl">Challenges open now</h2>
               <p className="mt-3 max-w-2xl text-[15px] text-ink-300">
-                Every challenge is a real problem from a real company, approved and run by T-Hub. Pick one, apply with your idea, and build.
+                Every challenge is a real problem from a corporate, government body or university, approved and run by T-Hub. Pick one, apply with your idea, and build.
               </p>
             </div>
             <Link href="/explore" className="inline-flex items-center gap-2 rounded-xl bg-ink-50 px-5 py-3 text-[14px] font-semibold text-paper-50 transition-transform hover:-translate-y-0.5">
@@ -207,7 +220,7 @@ export default async function HomePage() {
             <div className="mt-10 rounded-3xl border-2 border-dashed border-paper-300 p-12 text-center">
               <Megaphone className="mx-auto size-8 text-ink-400" />
               <p className="mt-3 text-xl font-semibold">The first challenges are on their way.</p>
-              <p className="mt-1 text-ink-400">Companies are filing problems now. Join to be first in line when they open.</p>
+              <p className="mt-1 text-ink-400">Hosts are filing problems now. Join to be first in line when they open.</p>
             </div>
           ) : (
             <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -218,18 +231,18 @@ export default async function HomePage() {
       </section>
 
       {/* ═══════════════════════════════ HOW ═══════════════════════════════ */}
-      <section id="how" className="relative scroll-mt-16 overflow-hidden bg-[#0b0920] text-white">
-        <div className="th-blob" style={{ width: 600, height: 600, right: '-15%', top: '10%', background: 'radial-gradient(circle, #5a3ce6 0%, transparent 65%)', opacity: 0.6 }} />
+      <section id="how" className="relative scroll-mt-16 overflow-hidden bg-[#0a0a0a] text-white">
+        <div className="th-blob" style={{ width: 600, height: 600, right: '-15%', top: '10%', background: 'radial-gradient(circle, #f03430 0%, transparent 65%)', opacity: 0.6 }} />
         <div className="relative mx-auto max-w-7xl px-4 py-20 sm:px-6">
           <p className="eyebrow mb-2 text-[#ff9a5c]">How it works</p>
           <h2 className="max-w-3xl text-3xl font-semibold tracking-tight sm:text-5xl">From a problem on a whiteboard to a pilot in the field.</h2>
           <div className="mt-12 grid gap-6 lg:grid-cols-2">
             {[
               {
-                who: 'Companies',
-                color: 'from-[#ff8a3d] to-[#ff3d8b]',
+                who: 'Hosts',
+                color: 'from-[#ff8a3d] to-[#ff6a3d]',
                 steps: [
-                  [Building2, 'Create your company profile', 'Who you are, what you work on, who T-Hub should talk to.'],
+                  [Building2, 'Create your host profile', 'Corporate, government or university: who you are and who T-Hub should talk to.'],
                   [FileText, 'File your problem statement', 'The problem, what success looks like, rewards, data you can share.'],
                   [ClipboardCheck, 'T-Hub reviews and approves', 'A T-Hub SPOC shapes it with you. Nothing goes live without mutual agreement.'],
                   [Megaphone, 'Your challenge goes live', 'Its own branded microsite and a call for applications, instantly.'],
@@ -238,12 +251,12 @@ export default async function HomePage() {
               },
               {
                 who: 'Solvers',
-                color: 'from-[#8b5cf6] to-[#22d3ee]',
+                color: 'from-[#f03430] to-[#ffb347]',
                 steps: [
                   [Sparkles, 'Join in a minute', 'One profile — startup, student or professional — for every challenge.'],
                   [Search, 'Pick a challenge', 'Real problems with prizes, mentoring and pilot opportunities.'],
                   [Send, 'Apply with your idea', 'Tell us your approach. Solo or as a team.'],
-                  [Users, 'Get shortlisted and build', 'Work with the company’s experts and T-Hub mentors.'],
+                  [Users, 'Get shortlisted and build', 'Work with the host’s experts and T-Hub mentors.'],
                   [Medal, 'Win and pilot', 'Prizes, recognition and the chance to deploy it for real.'],
                 ],
               },
@@ -281,7 +294,7 @@ export default async function HomePage() {
           <div className="text-center">
             <p className="eyebrow mb-2 text-signal-500">Hall of heroes</p>
             <h2 className="text-3xl font-semibold tracking-tight sm:text-5xl">The people who cracked it</h2>
-            <p className="mx-auto mt-3 max-w-2xl text-[15px] text-ink-300">Every winner here solved a problem a company could not solve alone.</p>
+            <p className="mx-auto mt-3 max-w-2xl text-[15px] text-ink-300">Every winner here solved a problem its host could not solve alone.</p>
           </div>
           {heroes.length === 0 ? (
             <p className="mt-10 text-center text-ink-400">The first heroes will be crowned when the first challenges close. Could be you.</p>
@@ -291,7 +304,7 @@ export default async function HomePage() {
                 <Link
                   key={h.id}
                   href={`/p/${h.slug}`}
-                  className="th-float group relative overflow-hidden rounded-3xl bg-[#120f2e] p-6 text-white ring-1 ring-white/10 transition-shadow hover:shadow-[0_30px_70px_-30px_#f5b300]"
+                  className="th-float group relative overflow-hidden rounded-3xl bg-[#121212] p-6 text-white ring-1 ring-white/10 transition-shadow hover:shadow-[0_30px_70px_-30px_#f5b300]"
                   style={{ animationDelay: `${i * -1.1}s` }}
                 >
                   <div className="absolute -top-16 -right-10 size-48 rounded-full opacity-50 blur-3xl" style={{ background: 'radial-gradient(circle, #f5b300, transparent 70%)' }} />
@@ -318,7 +331,7 @@ export default async function HomePage() {
       {/* ═══════════════════════════ COMPANIES ═══════════════════════════ */}
       {companies.length > 0 && (
         <section className="border-y border-paper-300 bg-paper-50 py-10">
-          <p className="mb-6 text-center text-[12px] font-semibold tracking-[0.2em] text-ink-400 uppercase">Companies that brought their problems</p>
+          <p className="mb-6 text-center text-[12px] font-semibold tracking-[0.2em] text-ink-400 uppercase">Corporates, governments and universities that brought their problems</p>
           <div className="overflow-hidden">
             <div className="th-marquee flex w-max items-center gap-14 px-6">
               {[...companies, ...companies].map((c, i) =>
@@ -336,13 +349,13 @@ export default async function HomePage() {
 
       {/* ═══════════════════════════════ CTA ═══════════════════════════════ */}
       <section className="relative overflow-hidden">
-        <div className="absolute inset-0" style={{ background: 'linear-gradient(120deg, #5a3ce6 0%, #8b2fd8 35%, #ff3d8b 70%, #ff5a1f 100%)' }} />
+        <div className="absolute inset-0" style={{ background: 'linear-gradient(120deg, #f03430 0%, #d8231f 35%, #ff6a3d 70%, #ef4823 100%)' }} />
         <div className="grid-veil-light absolute inset-0 opacity-60" />
         <div className="relative mx-auto max-w-5xl px-4 py-20 text-center text-white sm:px-6">
           <h2 className="text-4xl leading-tight font-semibold tracking-tight sm:text-6xl">Got a problem? Got the guts?</h2>
           <p className="mx-auto mt-4 max-w-2xl text-lg text-white/85">Either way, there’s a door here for you.</p>
           <div className="mt-9 flex flex-wrap justify-center gap-3">
-            <Link href={actor ? '/corporate/challenges/new' : '/join?as=company'} className="inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3.5 text-[15px] font-semibold text-[#2a145e] transition-transform hover:-translate-y-0.5">
+            <Link href={actor ? '/corporate/challenges/new' : '/join?as=company'} className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3.5 text-[15px] font-semibold text-[#2b1311] transition-transform hover:-translate-y-0.5">
               <Building2 className="size-4" /> Post a challenge
             </Link>
             <Link href={actor ? '/explore' : '/join?as=solver'} className="inline-flex items-center gap-2 rounded-xl bg-black/25 px-6 py-3.5 text-[15px] font-semibold text-white ring-1 ring-white/40 backdrop-blur transition-transform hover:-translate-y-0.5">

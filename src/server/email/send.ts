@@ -35,8 +35,8 @@ export interface ProgramBrandSource {
 export function brandFor(program: ProgramBrandSource): BrandTokens {
   const url = baseUrl()
   return {
-    primary: program.brandPrimary && HEX.test(program.brandPrimary) ? program.brandPrimary : '#5a3ce6',
-    accent: program.brandAccent && HEX.test(program.brandAccent) ? program.brandAccent : '#ff5a1f',
+    primary: program.brandPrimary && HEX.test(program.brandPrimary) ? program.brandPrimary : '#f03430',
+    accent: program.brandAccent && HEX.test(program.brandAccent) ? program.brandAccent : '#ef4823',
     programName: program.name,
     organizationName: program.organization.name,
     baseUrl: url,

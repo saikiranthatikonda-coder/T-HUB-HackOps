@@ -8,7 +8,7 @@ import { ButtonLink } from '@/components/ui/Button'
 import { companyProfileGaps, csvList } from '@/lib/constants/host'
 import { CompanyProfileForm } from './ProfileForm'
 
-export const metadata: Metadata = { title: 'Company profile' }
+export const metadata: Metadata = { title: 'Organisation profile' }
 export const dynamic = 'force-dynamic'
 
 export default async function CompanyProfilePage({ searchParams }: { searchParams: Promise<{ welcome?: string; org?: string }> }) {
@@ -21,10 +21,10 @@ export default async function CompanyProfilePage({ searchParams }: { searchParam
     : has(actor, 'org:manage')
       ? orgParam
       : undefined
-  if (!orgId) return <AccessDenied message="The company profile is for company accounts." backHref="/" />
+  if (!orgId) return <AccessDenied message="The organisation profile is for host accounts." backHref="/" />
 
   const org = await db.organization.findUnique({ where: { id: orgId } })
-  if (!org) return <AccessDenied message="Company not found." backHref="/" />
+  if (!org) return <AccessDenied message="Organisation not found." backHref="/" />
 
   const gaps = companyProfileGaps(org)
   const total = 7
@@ -34,10 +34,10 @@ export default async function CompanyProfilePage({ searchParams }: { searchParam
     <div className="mx-auto max-w-5xl">
       <PageHeader
         eyebrow={org.name}
-        title={welcome ? `Welcome to T-Hub Challenges` : 'Company profile'}
+        title={welcome ? `Welcome to T-Hub Challenges` : 'Organisation profile'}
         description={
           welcome
-            ? 'Your company account is ready. Complete your profile, then file your first problem statement.'
+            ? 'Your account is ready. Complete your profile, then file your first problem statement.'
             : 'What T-Hub needs to know to run challenges with you — and what solvers see about you.'
         }
         actions={
@@ -53,6 +53,7 @@ export default async function CompanyProfilePage({ searchParams }: { searchParam
             <CompanyProfileForm
               org={{
                 id: org.id,
+                kind: org.kind,
                 name: org.name,
                 legalName: org.legalName,
                 registrationId: org.registrationId,

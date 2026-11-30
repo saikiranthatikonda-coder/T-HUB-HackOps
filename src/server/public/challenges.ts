@@ -1,5 +1,6 @@
 import 'server-only'
 import { db } from '@/server/db'
+import { HOST_KINDS } from '@/lib/constants/host'
 
 export type PublicState = 'OPEN' | 'CLOSING' | 'UPCOMING' | 'IN_PROGRESS' | 'CLOSED'
 
@@ -76,8 +77,8 @@ export async function listPublicChallenges(): Promise<PublicChallenge[]> {
         daysLeft: closesAt && (state === 'OPEN' || state === 'CLOSING') ? Math.max(0, Math.ceil((closesAt.getTime() - now) / 86_400_000)) : null,
         prizePoolMinor: p.prizePoolMinor,
         problemCount: p._count.challenges,
-        primary: hex(p.brandPrimary, '#5a3ce6'),
-        accent: hex(p.brandAccent, '#ff5a1f'),
+        primary: hex(p.brandPrimary, '#f03430'),
+        accent: hex(p.brandAccent, '#ef4823'),
         pilot: p.pilotOpportunity,
       }
     })
@@ -89,7 +90,7 @@ export async function publicStats() {
     db.program.count({ where: { visibility: 'PUBLIC', status: 'APPLICATIONS_OPEN' } }),
     db.problemIntake.count(),
     db.userRole.count({ where: { role: 'PARTICIPANT' } }),
-    db.organization.count({ where: { kind: 'CORPORATE' } }),
+    db.organization.count({ where: { kind: { in: [...HOST_KINDS] } } }),
     db.program.aggregate({ where: { visibility: 'PUBLIC', status: { notIn: ['DRAFT', 'ARCHIVED'] } }, _sum: { prizePoolMinor: true } }),
   ])
   return { open, problems, solvers, companies, prizeMinor: prize._sum.prizePoolMinor ?? 0 }
@@ -129,7 +130,7 @@ export async function listHeroes(take = 6) {
 
 export async function hostingCompanies(take = 16) {
   return db.organization.findMany({
-    where: { kind: 'CORPORATE', programs: { some: { visibility: 'PUBLIC' } } },
+    where: { kind: { in: [...HOST_KINDS] }, programs: { some: { visibility: 'PUBLIC' } } },
     select: { name: true, logoUrl: true },
     take,
   })

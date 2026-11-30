@@ -179,8 +179,8 @@ export default async function MicrositePage({
     program.status === 'APPLICATIONS_OPEN' &&
     (!program.applicationEndAt || program.applicationEndAt.getTime() > Date.now())
 
-  const primary = safeHex(program.brandPrimary, '#5a3ce6')
-  const accent = safeHex(program.brandAccent, '#ff5a1f')
+  const primary = safeHex(program.brandPrimary, '#f03430')
+  const accent = safeHex(program.brandAccent, '#ef4823')
 
   const aboutSection = program.micrositeSections.find((s) => s.kind === 'ABOUT')
   const timelineSection = program.micrositeSections.find((s) => s.kind === 'TIMELINE')
@@ -235,7 +235,7 @@ export default async function MicrositePage({
               ))}
             <Link
               href={ctaHref}
-              className="ml-2 inline-flex h-9 items-center gap-1.5 rounded-[10px] px-4 text-[13px] font-medium text-white shadow-[0_6px_16px_-6px_rgba(16,26,56,0.5)] transition-transform hover:-translate-y-px"
+              className="ml-2 inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-[13px] font-medium text-white shadow-[0_6px_16px_-6px_rgba(17,17,17,0.45)] transition-transform hover:-translate-y-px"
               style={{ background: `linear-gradient(135deg, var(--site-primary), var(--site-accent))` }}
             >
               {ctaLabel}
@@ -252,7 +252,7 @@ export default async function MicrositePage({
           style={{
             background: `radial-gradient(52rem 32rem at 10% -10%, color-mix(in oklab, var(--site-primary) 82%, transparent), transparent 62%),
                          radial-gradient(44rem 28rem at 92% 6%, color-mix(in oklab, var(--site-accent) 55%, transparent), transparent 60%),
-                         linear-gradient(140deg, #171334 0%, #100e2b 58%, #0b0a1f 100%)`,
+                         linear-gradient(140deg, #1a1a1a 0%, #121212 58%, #0a0a0a 100%)`,
           }}
         />
         <div className="grid-veil-light absolute inset-0" />
@@ -318,7 +318,7 @@ export default async function MicrositePage({
               <div className="mt-8 flex flex-wrap items-center gap-3">
                 <Link
                   href={ctaHref}
-                  className="shine inline-flex h-12 items-center gap-2 rounded-xl px-6 text-[15px] font-medium text-white transition-transform hover:-translate-y-0.5"
+                  className="shine inline-flex h-12 items-center gap-2 rounded-full px-6 text-[15px] font-medium text-white transition-transform hover:-translate-y-0.5"
                   style={{
                     background: 'linear-gradient(135deg, var(--site-primary), var(--site-accent))',
                     boxShadow: '0 10px 26px -10px rgba(0,0,0,0.6)',
@@ -329,7 +329,7 @@ export default async function MicrositePage({
                 </Link>
                 <a
                   href="#challenges"
-                  className="glass-dark inline-flex h-12 items-center rounded-xl px-6 text-[15px] font-medium text-white transition-colors hover:bg-white/15"
+                  className="glass-dark inline-flex h-12 items-center rounded-full px-6 text-[15px] font-medium text-white transition-colors hover:bg-white/15"
                 >
                   Read the challenges
                 </a>
@@ -924,7 +924,7 @@ export default async function MicrositePage({
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <Link
                 href={ctaHref}
-                className="inline-flex h-12 items-center gap-2 rounded-xl bg-white px-6 text-[15px] font-semibold text-ink-50 transition-transform hover:-translate-y-0.5"
+                className="inline-flex h-12 items-center gap-2 rounded-full bg-white px-6 text-[15px] font-semibold text-ink-50 transition-transform hover:-translate-y-0.5"
               >
                 {ctaLabel}
                 <ArrowRight className="size-4" />
@@ -932,7 +932,7 @@ export default async function MicrositePage({
               {program.contactEmail && (
                 <a
                   href={`mailto:${program.contactEmail}`}
-                  className="glass-dark inline-flex h-12 items-center rounded-xl px-6 text-[15px] font-medium text-white"
+                  className="glass-dark inline-flex h-12 items-center rounded-full px-6 text-[15px] font-medium text-white"
                 >
                   {program.contactEmail}
                 </a>

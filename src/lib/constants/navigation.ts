@@ -32,7 +32,7 @@ export const NAV_SECTIONS: NavSection[] = [
       { label: 'My Workspace', href: '/my', icon: 'CircleUser', roles: ['PARTICIPANT', 'TEAM_LEAD'] },
       { label: 'My Challenges', href: '/corporate', icon: 'Building2', roles: ['CORPORATE_ADMIN', 'CORPORATE_REVIEWER'], exact: true },
       { label: 'File a Challenge', href: '/corporate/challenges/new', icon: 'Lightbulb', roles: ['CORPORATE_ADMIN'] },
-      { label: 'Company Profile', href: '/corporate/profile', icon: 'IdCard', roles: ['CORPORATE_ADMIN', 'CORPORATE_REVIEWER'] },
+      { label: 'Organisation Profile', href: '/corporate/profile', icon: 'IdCard', roles: ['CORPORATE_ADMIN', 'CORPORATE_REVIEWER'] },
       { label: 'Explore Challenges', href: '/explore', icon: 'Target', roles: ['PARTICIPANT', 'TEAM_LEAD'] },
       { label: 'Mentor Desk', href: '/mentor', icon: 'Compass', roles: ['MENTOR'] },
       { label: 'Jury Queue', href: '/jury/queue', icon: 'Gavel', roles: ['JURY_MEMBER', 'JURY_CHAIR'] },

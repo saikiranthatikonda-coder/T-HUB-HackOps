@@ -34,8 +34,8 @@ export default async function ClosureReportPrintPage({
           <PrintButton />
         </div>
 
-        <header className="border-b-2 border-[#FF5A1F] pb-5">
-          <p className="text-[11px] font-semibold tracking-[0.18em] text-[#FF5A1F] uppercase">
+        <header className="border-b-2 border-[#ef4823] pb-5">
+          <p className="text-[11px] font-semibold tracking-[0.18em] text-[#ef4823] uppercase">
             T-Hub HackOps — Closure Report
           </p>
           <h1 className="mt-2 text-3xl font-semibold tracking-tight">{report.program.name}</h1>

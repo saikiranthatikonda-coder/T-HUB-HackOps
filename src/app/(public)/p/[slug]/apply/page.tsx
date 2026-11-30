@@ -49,8 +49,8 @@ export default async function ApplyPage({ params }: { params: Promise<{ slug: st
 
   return (
     <PublicFrame
-      primary={hex(program.brandPrimary, '#5a3ce6')}
-      accent={hex(program.brandAccent, '#ff5a1f')}
+      primary={hex(program.brandPrimary, '#f03430')}
+      accent={hex(program.brandAccent, '#ef4823')}
       kicker={
         <>
           <Pill accent>{open ? 'Applications open' : 'Applications closed'}</Pill>

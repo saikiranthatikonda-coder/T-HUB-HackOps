@@ -42,8 +42,8 @@ export default async function AnalyticsPrintPage({
           <PrintButton />
         </div>
 
-        <header className="border-b-2 border-[#5a3ce6] pb-5">
-          <p className="text-[11px] font-semibold tracking-[0.18em] text-[#5a3ce6] uppercase">
+        <header className="border-b-2 border-[#f03430] pb-5">
+          <p className="text-[11px] font-semibold tracking-[0.18em] text-[#f03430] uppercase">
             T-Hub HackOps — Program Analytics
           </p>
           <h1 className="mt-2 text-[30px] leading-tight font-bold">{r.program.name}</h1>

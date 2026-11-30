@@ -48,7 +48,7 @@ const brandingSchema = z.object({
   programId: z.string().min(1),
   tagline: z.string().trim().max(200).optional(),
   brandPrimary: z.string().trim().refine((v) => v === '' || HEX.test(v), 'Use a hex colour like #1A56DB.').optional(),
-  brandAccent: z.string().trim().refine((v) => v === '' || HEX.test(v), 'Use a hex colour like #FF5A1F.').optional(),
+  brandAccent: z.string().trim().refine((v) => v === '' || HEX.test(v), 'Use a hex colour like #ef4823.').optional(),
   heroStyle: z.enum(HERO_STYLES),
   logoUrl: safeUrl.optional(),
   coverUrl: safeUrl.optional(),

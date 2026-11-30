@@ -32,7 +32,7 @@ export function InvitationResponse({ token }: { token: string }) {
         <p className="text-[14px] font-medium text-ink-50">{state.success}</p>
         <Link
           href="/login"
-          className="grad-primary shine mt-5 inline-flex h-9.5 items-center rounded-[10px] px-4 text-sm font-medium text-white"
+          className="grad-primary shine mt-5 inline-flex h-9.5 items-center rounded-full px-4 text-sm font-medium text-white"
         >
           Sign in
         </Link>
@@ -46,7 +46,7 @@ export function InvitationResponse({ token }: { token: string }) {
         <button
           type="button"
           onClick={() => setMode('accept')}
-          className="grad-primary shine inline-flex h-11 items-center gap-2 rounded-xl px-5 text-[15px] font-medium text-white transition-transform hover:-translate-y-px"
+          className="grad-primary shine inline-flex h-11 items-center gap-2 rounded-full px-5 text-[15px] font-medium text-white transition-transform hover:-translate-y-px"
         >
           <Check className="size-4" />
           Accept and declare conflicts
@@ -54,7 +54,7 @@ export function InvitationResponse({ token }: { token: string }) {
         <button
           type="button"
           onClick={() => setMode('decline')}
-          className="inline-flex h-11 items-center gap-2 rounded-xl px-5 text-[15px] font-medium text-ink-300 ring-1 ring-ink-600 ring-inset transition-colors hover:bg-ink-800 hover:text-ink-100"
+          className="inline-flex h-11 items-center gap-2 rounded-full px-5 text-[15px] font-medium text-ink-300 ring-1 ring-ink-600 ring-inset transition-colors hover:bg-ink-800 hover:text-ink-100"
         >
           <X className="size-4" />
           Decline

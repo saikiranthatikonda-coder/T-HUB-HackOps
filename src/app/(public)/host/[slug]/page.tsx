@@ -65,8 +65,8 @@ export default async function HostPage({ params }: { params: Promise<{ slug: str
 
   return (
     <PublicFrame
-      primary={hex(event.brandPrimary, '#5a3ce6')}
-      accent={hex(event.brandAccent, '#ff5a1f')}
+      primary={hex(event.brandPrimary, '#f03430')}
+      accent={hex(event.brandAccent, '#ef4823')}
       kicker={
         <>
           <Pill accent>{event.intakeOpen ? 'Now accepting challenges' : 'Submissions closed'}</Pill>
@@ -162,7 +162,7 @@ export default async function HostPage({ params }: { params: Promise<{ slug: str
                 <p className="text-[13px] font-semibold text-ink-50">Already have an account?</p>
                 <Link
                   href={`/login?next=${encodeURIComponent(next)}`}
-                  className="mt-3 inline-flex h-9 items-center gap-2 rounded-[10px] px-4 text-[13px] font-medium text-white"
+                  className="mt-3 inline-flex h-9 items-center gap-2 rounded-full px-4 text-[13px] font-medium text-white"
                   style={{ background: 'linear-gradient(135deg, var(--site-primary), var(--site-accent))' }}
                 >
                   Sign in to submit <ArrowRight className="size-3.5" />
@@ -218,7 +218,7 @@ export default async function HostPage({ params }: { params: Promise<{ slug: str
                 <p className="mt-1 text-[12.5px] text-ink-400">File it now — it takes about five minutes.</p>
                 <Link
                   href={next}
-                  className="mt-4 inline-flex h-10 items-center gap-2 rounded-[10px] px-5 text-[13.5px] font-medium text-white"
+                  className="mt-4 inline-flex h-10 items-center gap-2 rounded-full px-5 text-[13.5px] font-medium text-white"
                   style={{ background: 'linear-gradient(135deg, var(--site-primary), var(--site-accent))' }}
                 >
                   <Send className="size-4" /> Submit a challenge
@@ -237,10 +237,10 @@ export default async function HostPage({ params }: { params: Promise<{ slug: str
                 <p className="min-w-0 flex-1 text-[13.5px] text-ink-300">
                   You are signed in as T-Hub staff. Companies submit here; you review and launch from the console.
                 </p>
-                <Link href={`/intake?program=${slug}`} className="inline-flex h-9 items-center gap-2 rounded-[10px] bg-ink-800 px-4 text-[13px] font-medium text-ink-50 ring-1 ring-ink-600 ring-inset">
+                <Link href={`/intake?program=${slug}`} className="inline-flex h-9 items-center gap-2 rounded-full bg-ink-800 px-4 text-[13px] font-medium text-ink-50 ring-1 ring-ink-600 ring-inset">
                   <ClipboardCheck className="size-4" /> Review submissions
                 </Link>
-                <Link href={`/wall/${slug}`} className="inline-flex h-9 items-center gap-2 rounded-[10px] bg-ink-800 px-4 text-[13px] font-medium text-ink-50 ring-1 ring-ink-600 ring-inset">
+                <Link href={`/wall/${slug}`} className="inline-flex h-9 items-center gap-2 rounded-full bg-ink-800 px-4 text-[13px] font-medium text-ink-50 ring-1 ring-ink-600 ring-inset">
                   <LayoutGrid className="size-4" /> Open the wall
                 </Link>
               </>

@@ -14,7 +14,7 @@ export const dynamic = 'force-dynamic'
 export default async function NewCorporateChallengePage() {
   const actor = await requireActor()
   if (!isCorporateUser(actor) || !has(actor, 'intake:submit')) {
-    return <AccessDenied message="Filing a challenge is for company accounts." backHref="/" />
+    return <AccessDenied message="Filing a challenge is for host accounts (corporate, government or university)." backHref="/" />
   }
 
   const [events, org] = await Promise.all([
@@ -30,14 +30,14 @@ export default async function NewCorporateChallengePage() {
   return (
     <div className="mx-auto max-w-3xl">
       <PageHeader
-        eyebrow={org?.name ?? 'Company'}
+        eyebrow={org?.name ?? 'Host'}
         title="File a challenge"
         description="Describe the problem. A T-Hub SPOC reviews it with you, and once approved it launches as a public challenge with its own microsite."
       />
 
       {gaps.length > 0 && (
         <p className="mb-5 rounded-lg bg-warn/10 px-4 py-3 text-[13px] text-warn ring-1 ring-warn/30 ring-inset">
-          Your company profile is missing: {gaps.join(', ')}.{' '}
+          Your profile is missing: {gaps.join(', ')}.{' '}
           <Link href="/corporate/profile" className="font-semibold underline">Complete it</Link> — T-Hub reviews complete profiles faster.
         </p>
       )}

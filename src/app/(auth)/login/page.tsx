@@ -26,7 +26,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       <div className="panel rise p-7">
         <h1 className="text-xl font-semibold tracking-tight text-ink-50">Sign in</h1>
         <p className="mt-1.5 text-[13px] text-ink-400">
-          Companies, solvers and the T-Hub team sign in here.
+          Hosts, solvers and the T-Hub team sign in here.
         </p>
         <div className="mt-6">
           <LoginForm next={safeNext} />
@@ -34,7 +34,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         <p className="mt-6 border-t border-ink-700 pt-5 text-[13px] text-ink-400">
           New here?{' '}
           <Link href="/join?as=company" className="text-signal-400 transition-colors hover:text-signal-300">
-            Join as a company
+            Join as a host
           </Link>{' '}
           or{' '}
           <Link href="/join?as=solver" className="text-signal-400 transition-colors hover:text-signal-300">

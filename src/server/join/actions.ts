@@ -10,7 +10,7 @@ import { AuthorizationError, has } from '@/server/rbac/guard'
 import { audit } from '@/server/audit/log'
 import { formText } from '@/lib/utils'
 import { APPLICANT_CATEGORIES, STARTUP_STAGES } from '@/lib/constants/domain'
-import { COMPANY_SIZES, ENGAGEMENT_MODELS, REVENUE_BANDS, TECH_DOMAINS, isHex } from '@/lib/constants/host'
+import { COMPANY_SIZES, ENGAGEMENT_MODELS, HOST_KINDS, REVENUE_BANDS, TECH_DOMAINS, isHex } from '@/lib/constants/host'
 
 export interface JoinState {
   error?: string
@@ -102,7 +102,8 @@ export async function registerSolverAction(_prev: JoinState, formData: FormData)
 
 const profileSchema = z.object({
   organizationId: z.string().min(1),
-  name: z.string().trim().min(2, 'Enter the company name.').max(160),
+  kind: z.preprocess((v) => (v === '' ? undefined : v), z.enum(HOST_KINDS).optional()),
+  name: z.string().trim().min(2, 'Enter the organisation name.').max(160),
   legalName: optional(200),
   registrationId: optional(40),
   industry: z.string().trim().min(2, 'Enter your industry.').max(80),
@@ -133,7 +134,7 @@ export async function updateCompanyProfileAction(_prev: JoinState, formData: For
     const input = profileSchema.parse(formText(formData))
 
     const ownsIt = actor.roles.includes('CORPORATE_ADMIN') && actor.scope.organizationIds.includes(input.organizationId)
-    if (!ownsIt && !has(actor, 'org:manage')) throw new AuthorizationError('You can only edit your own company profile.')
+    if (!ownsIt && !has(actor, 'org:manage')) throw new AuthorizationError('You can only edit your own organisation profile.')
 
     const focusAreas = formData.getAll('focusAreas').map(String).filter((d) => (TECH_DOMAINS as readonly string[]).includes(d))
     const engagementModels = formData.getAll('engagementModels').map(String).filter((d) => (ENGAGEMENT_MODELS as readonly string[]).includes(d))
@@ -142,6 +143,7 @@ export async function updateCompanyProfileAction(_prev: JoinState, formData: For
       where: { id: input.organizationId },
       data: {
         name: input.name,
+        ...(input.kind ? { kind: input.kind } : {}),
         legalName: input.legalName || null,
         registrationId: input.registrationId || null,
         industry: input.industry,

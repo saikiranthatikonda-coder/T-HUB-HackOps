@@ -9,7 +9,7 @@ export function SiteHeader({ signedIn, home, dark = false }: { signedIn: boolean
   const text = dark ? 'text-white/75 hover:text-white' : 'text-ink-300 hover:text-ink-50'
   return (
     <header
-      className={`sticky top-0 z-50 backdrop-blur-xl ${dark ? 'border-b border-white/10 bg-[#07061a]/70' : 'border-b border-paper-300 bg-paper-50/85'}`}
+      className={`sticky top-0 z-50 backdrop-blur-xl ${dark ? 'border-b border-white/10 bg-black/90' : 'border-b border-paper-300 bg-paper-50/85'}`}
     >
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
         <Link href="/" className="flex items-center gap-2.5">
@@ -22,13 +22,13 @@ export function SiteHeader({ signedIn, home, dark = false }: { signedIn: boolean
           <Link href="/#how" className={`hidden rounded-lg px-3 py-2 md:block ${text}`}>How it works</Link>
           <Link href="/#heroes" className={`hidden rounded-lg px-3 py-2 md:block ${text}`}>Heroes</Link>
           {signedIn ? (
-            <Link href={home} className="grad-primary ml-2 inline-flex h-9 items-center gap-1.5 rounded-[10px] px-4 font-medium text-white">
+            <Link href={home} className="grad-primary ml-2 inline-flex h-9 items-center gap-1.5 rounded-full px-4 font-medium text-white">
               My dashboard <ArrowRight className="size-3.5" />
             </Link>
           ) : (
             <>
               <Link href="/login" className={`rounded-lg px-3 py-2 ${text}`}>Sign in</Link>
-              <Link href="/join" className="grad-primary ml-1 inline-flex h-9 items-center gap-1.5 rounded-[10px] px-4 font-medium text-white">
+              <Link href="/join" className="grad-primary ml-1 inline-flex h-9 items-center gap-1.5 rounded-full px-4 font-medium text-white">
                 Join <ArrowRight className="size-3.5" />
               </Link>
             </>
@@ -41,7 +41,7 @@ export function SiteHeader({ signedIn, home, dark = false }: { signedIn: boolean
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-white/10 bg-[#07061a] text-white/60">
+    <footer className="border-t border-white/10 bg-[#0a0a0a] text-white/60">
       <div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:grid-cols-[1.4fr_1fr_1fr] sm:px-6">
         <div>
           <div className="flex items-center gap-2.5">
@@ -50,13 +50,15 @@ export function SiteFooter() {
             <span className="text-[15px] font-semibold text-white">Challenges</span>
           </div>
           <p className="mt-3 max-w-sm text-[13px] leading-relaxed">
-            Where India’s companies bring real problems and its boldest builders solve them — run end to end by T-Hub, Hyderabad.
+            Where India’s corporates, governments and universities bring real problems and its boldest builders solve them — run end to end by T-Hub, Hyderabad.
           </p>
         </div>
         <div className="space-y-2 text-[13px]">
-          <p className="font-semibold text-white">Companies</p>
-          <Link href="/join?as=company" className="block hover:text-white">Post a challenge</Link>
-          <Link href="/login" className="block hover:text-white">Company sign in</Link>
+          <p className="font-semibold text-white">Hosts</p>
+          <Link href="/join?as=company&type=CORPORATE" className="block hover:text-white">Corporates</Link>
+          <Link href="/join?as=company&type=GOVERNMENT" className="block hover:text-white">Governments</Link>
+          <Link href="/join?as=company&type=ACADEMIC" className="block hover:text-white">Universities</Link>
+          <Link href="/login" className="block hover:text-white">Host sign in</Link>
         </div>
         <div className="space-y-2 text-[13px]">
           <p className="font-semibold text-white">Solvers</p>
@@ -74,8 +76,8 @@ export function SiteFooter() {
 const STATE_STYLE: Record<PublicChallenge['state'], string> = {
   OPEN: 'bg-emerald-500/15 text-emerald-700 ring-emerald-600/25',
   CLOSING: 'bg-orange-500/15 text-orange-700 ring-orange-600/25',
-  UPCOMING: 'bg-sky-500/15 text-sky-700 ring-sky-600/25',
-  IN_PROGRESS: 'bg-violet-500/15 text-violet-700 ring-violet-600/25',
+  UPCOMING: 'bg-signal-500/15 text-signal-700 ring-signal-600/25',
+  IN_PROGRESS: 'bg-brand-500/15 text-brand-700 ring-brand-600/25',
   CLOSED: 'bg-ink-700 text-ink-300 ring-ink-600',
 }
 

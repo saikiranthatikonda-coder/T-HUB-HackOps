@@ -1,8 +1,8 @@
 'use client'
 
-import { startTransition, useActionState } from 'react'
+import { startTransition, useActionState, useState } from 'react'
 import Link from 'next/link'
-import { ArrowRight, Building2, CheckCircle2, Loader2, Send } from 'lucide-react'
+import { ArrowRight, Building2, CheckCircle2, GraduationCap, Landmark, Loader2, Send } from 'lucide-react'
 import {
   registerCorporateAction,
   submitHostedChallengeAction,
@@ -15,7 +15,10 @@ import {
   COMPANY_SIZES,
   ELIGIBILITY,
   ELIGIBILITY_LABELS,
+  HOST_COPY,
   HOST_DURATIONS,
+  HOST_KINDS,
+  type HostKind,
   IP_PREFERENCES,
   IP_PREFERENCE_LABELS,
   SOLUTION_MATURITY,
@@ -47,47 +50,89 @@ function Submit({ pending, children, pendingLabel }: { pending: boolean; childre
   )
 }
 
-export function RegisterCorporateForm({ event }: { event: string }) {
+const KIND_ICONS: Record<HostKind, typeof Building2> = {
+  CORPORATE: Building2,
+  GOVERNMENT: Landmark,
+  ACADEMIC: GraduationCap,
+}
+
+/** The three kinds of challenge host, as big selectable cards. */
+export function HostKindPicker({ value, onChange }: { value: HostKind; onChange: (k: HostKind) => void }) {
+  return (
+    <div role="radiogroup" aria-label="Who is hosting" className="grid gap-2.5 sm:grid-cols-3">
+      {HOST_KINDS.map((k) => {
+        const Icon = KIND_ICONS[k]
+        const on = value === k
+        return (
+          <button
+            key={k}
+            type="button"
+            role="radio"
+            aria-checked={on}
+            onClick={() => onChange(k)}
+            className={`rounded-2xl border px-4 py-3.5 text-left transition-colors ${
+              on ? 'border-brand-500 bg-brand-50 ring-1 ring-brand-500' : 'border-ink-700 bg-ink-850 hover:border-ink-500'
+            }`}
+          >
+            <Icon className={`size-5 ${on ? 'text-brand-600' : 'text-ink-400'}`} />
+            <p className="mt-2 text-[14px] font-semibold text-ink-50">{HOST_COPY[k].label}</p>
+            <p className="mt-0.5 text-[12px] leading-snug text-ink-400">{HOST_COPY[k].blurb}</p>
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
+export function RegisterCorporateForm({ event, defaultKind = 'CORPORATE' }: { event: string; defaultKind?: HostKind }) {
   const [state, action, pending] = useActionState(registerCorporateAction, initial)
   const onSubmit = useKeepingSubmit(action)
+  const [kind, setKind] = useState<HostKind>(defaultKind)
+  const c = HOST_COPY[kind]
+  const KindIcon = KIND_ICONS[kind]
 
   return (
     <form onSubmit={onSubmit} className="space-y-5">
       <input type="hidden" name="event" value={event} />
+      <input type="hidden" name="kind" value={kind} />
       <FormMessage message={state.error} tone="error" />
 
-      <FieldSet title="Your company">
+      <FieldSet title="Who is hosting?">
+        <HostKindPicker value={kind} onChange={setKind} />
+      </FieldSet>
+
+      <FieldSet title={`Your ${c.noun}`}>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Company name" htmlFor="companyName" required>
-            <Input id="companyName" name="companyName" required maxLength={160} placeholder="Acme Power Ltd" />
+          <Field label={c.nameLabel} htmlFor="companyName" required>
+            <Input id="companyName" name="companyName" required maxLength={160} placeholder={c.namePlaceholder} />
           </Field>
-          <Field label="Industry" htmlFor="industry" required>
-            <Input id="industry" name="industry" required maxLength={80} placeholder="Energy, Banking, Healthcare…" />
+          <Field label={c.sectorLabel} htmlFor="industry" required>
+            <Input id="industry" name="industry" required maxLength={80} placeholder={c.sectorPlaceholder} />
           </Field>
           <Field label="Website" htmlFor="website">
-            <Input id="website" name="website" maxLength={200} placeholder="https://acme.com" />
+            <Input id="website" name="website" maxLength={200} placeholder="https://" />
           </Field>
           <Field label="City" htmlFor="city">
             <Input id="city" name="city" maxLength={80} placeholder="Hyderabad" />
           </Field>
-          <Field label="Company size" htmlFor="size">
+          <Field label={c.sizeLabel} htmlFor="size">
             <Select id="size" name="size" defaultValue="">
               <option value="">Select…</option>
               {COMPANY_SIZES.map((s) => (
                 <option key={s} value={s}>
-                  {s} employees
+                  {s} {c.sizeUnit}
                 </option>
               ))}
             </Select>
           </Field>
-          <Field label="Brand colour" htmlFor="brandColor" hint="Used on your challenge microsite.">
-            <Input id="brandColor" name="brandColor" type="color" defaultValue="#5a3ce6" className="h-10 cursor-pointer p-1" />
+          <Field label="Brand colour" htmlFor="brandColor" hint="The accent on your challenge microsite, beside T-Hub red.">
+            <Input id="brandColor" name="brandColor" type="color" defaultValue="#ef4823" className="h-10 cursor-pointer p-1" />
           </Field>
         </div>
         <Field label="Logo URL" htmlFor="logoUrl" hint="A link to your logo (PNG or SVG). Optional.">
-          <Input id="logoUrl" name="logoUrl" maxLength={400} placeholder="https://acme.com/logo.png" />
+          <Input id="logoUrl" name="logoUrl" maxLength={400} placeholder="https://…/logo.png" />
         </Field>
-        <Field label="About the company" htmlFor="about" hint="Two or three lines. Shown on your challenge microsite.">
+        <Field label={c.aboutLabel} htmlFor="about" hint="Two or three lines. Shown on your challenge microsite.">
           <Textarea id="about" name="about" rows={3} maxLength={2000} />
         </Field>
       </FieldSet>
@@ -98,9 +143,9 @@ export function RegisterCorporateForm({ event }: { event: string }) {
             <Input id="contactName" name="contactName" required maxLength={120} />
           </Field>
           <Field label="Designation" htmlFor="designation" required>
-            <Input id="designation" name="designation" required maxLength={120} placeholder="Head of Innovation" />
+            <Input id="designation" name="designation" required maxLength={120} placeholder={c.designationPlaceholder} />
           </Field>
-          <Field label="Work email" htmlFor="email" required hint="You sign in with this.">
+          <Field label={c.emailLabel} htmlFor="email" required hint="You sign in with this.">
             <Input id="email" name="email" type="email" required maxLength={160} autoComplete="email" />
           </Field>
           <Field label="Phone" htmlFor="phone" required>
@@ -117,8 +162,8 @@ export function RegisterCorporateForm({ event }: { event: string }) {
 
       <div className="flex flex-wrap items-center gap-3 border-t border-ink-700 pt-5">
         <Submit pending={pending} pendingLabel="Creating your account…">
-          <Building2 className="size-4" />
-          Create company account
+          <KindIcon className="size-4" />
+          Create {c.short.toLowerCase()} account
         </Submit>
         <span className="text-[12.5px] text-ink-400">Next: describe your challenge.</span>
       </div>
@@ -161,14 +206,14 @@ export function SubmitChallengeForm({
           </Button>
           <Link
             href={trackHref}
-            className="inline-flex h-9.5 items-center gap-2 rounded-[10px] px-4 text-sm font-medium text-ink-100 ring-1 ring-ink-600 ring-inset hover:bg-ink-800"
+            className="inline-flex h-9.5 items-center gap-2 rounded-full px-4 text-sm font-medium text-ink-100 ring-1 ring-ink-600 ring-inset hover:bg-ink-800"
           >
             Track its status <ArrowRight className="size-4" />
           </Link>
           {wallEnabled && (
             <Link
               href={`/wall/${event}`}
-              className="inline-flex h-9.5 items-center gap-2 rounded-[10px] px-4 text-sm font-medium text-ink-100 ring-1 ring-ink-600 ring-inset hover:bg-ink-800"
+              className="inline-flex h-9.5 items-center gap-2 rounded-full px-4 text-sm font-medium text-ink-100 ring-1 ring-ink-600 ring-inset hover:bg-ink-800"
             >
               See the challenge wall <ArrowRight className="size-4" />
             </Link>

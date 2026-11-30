@@ -1,10 +1,12 @@
 import type { Metadata, Viewport } from 'next'
-import { Inter, JetBrains_Mono } from 'next/font/google'
+import { JetBrains_Mono, Poppins } from 'next/font/google'
 import './globals.css'
 
-const inter = Inter({
+// Poppins is t-hub.co's typeface; the product matches it.
+const poppins = Poppins({
   subsets: ['latin'],
-  variable: '--font-inter',
+  weight: ['300', '400', '500', '600', '700'],
+  variable: '--font-poppins',
   display: 'swap',
 })
 
@@ -33,7 +35,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${inter.variable} ${mono.variable}`}>
+    <html lang="en" className={`${poppins.variable} ${mono.variable}`}>
       <body className="bg-ink-950 text-ink-100 antialiased">{children}</body>
     </html>
   )
