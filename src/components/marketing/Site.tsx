@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { ArrowRight, ArrowUpRight, CalendarClock, Sparkles, Trophy } from 'lucide-react'
 import { LogoMark } from '@/components/brand/Logo'
 import { formatDate, formatMoney } from '@/lib/utils'
+import { ChallengeThumb } from './ChallengeThumb'
 import { PUBLIC_STATE_LABELS, type PublicChallenge } from '@/server/public/challenges'
 
 /** The public header: T-Hub Challenges, with a signed-in shortcut or the two doors. */
@@ -90,9 +91,8 @@ export function ChallengeCard({ c }: { c: PublicChallenge }) {
       className="group relative flex flex-col overflow-hidden rounded-2xl bg-paper-50 ring-1 ring-paper-300 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_24px_60px_-28px_rgba(40,20,120,0.45)]"
       style={{ '--cp': c.primary, '--ca': c.accent } as React.CSSProperties}
     >
-      <div className="relative h-28 overflow-hidden" style={{ background: 'linear-gradient(135deg, var(--cp), var(--ca))' }}>
-        <div className="grid-veil-light absolute inset-0 opacity-70" />
-        <div className="absolute -right-6 -bottom-10 size-36 rounded-full bg-white/15 blur-2xl transition-transform duration-500 group-hover:scale-125" />
+      <div className="relative h-40 overflow-hidden bg-[#111]">
+        <ChallengeThumb theme={c.theme} cover={c.cover} variant={c.variant} />
         <div className="relative flex h-full items-start justify-between p-4">
           <span className={`rounded-full px-2.5 py-1 text-[11px] font-semibold tracking-wide ring-1 ring-inset backdrop-blur ${STATE_STYLE[c.state]} bg-white/90`}>
             ● {PUBLIC_STATE_LABELS[c.state]}

@@ -6,7 +6,6 @@ import {
   Building2,
   ClipboardCheck,
   FileText,
-  Medal,
   Megaphone,
   Rocket,
   Search,
@@ -35,6 +34,21 @@ const HOST_DOORS = [
   { kind: 'GOVERNMENT', label: 'Government', icon: Landmark },
   { kind: 'ACADEMIC', label: 'University', icon: GraduationCap },
 ] as const
+
+type HowActor = 'HOST' | 'THUB' | 'SOLVER'
+const HOW_ACTORS: Record<HowActor, { label: string; who: string; color: string; icon: typeof Building2 }> = {
+  HOST: { label: 'Host', who: 'corporate, government or university', color: '#ef4823', icon: Building2 },
+  THUB: { label: 'T-Hub', who: 'reviews, launches and runs it', color: '#f03430', icon: Sparkles },
+  SOLVER: { label: 'Solvers', who: 'startups, students and innovators', color: '#e8890c', icon: Rocket },
+}
+const HOW_STEPS: Array<{ title: string; text: string; icon: typeof Building2; lead: HowActor; actors: HowActor[] }> = [
+  { title: 'File the problem', text: 'A host posts its problem statement: what hurts, what success looks like and what it can offer.', icon: FileText, lead: 'HOST', actors: ['HOST'] },
+  { title: 'Shape and approve', text: 'A T-Hub SPOC sharpens it with the host. Nothing goes live until both agree.', icon: ClipboardCheck, lead: 'THUB', actors: ['THUB', 'HOST'] },
+  { title: 'Launch', text: 'The challenge goes live with its own microsite and a call for applications.', icon: Megaphone, lead: 'THUB', actors: ['THUB'] },
+  { title: 'Apply', text: 'Startups, students and innovators apply with their idea, solo or as a team.', icon: Send, lead: 'SOLVER', actors: ['SOLVER'] },
+  { title: 'Build and judge', text: 'Shortlisted teams build with host experts and T-Hub mentors; a jury scores the results.', icon: Users, lead: 'SOLVER', actors: ['SOLVER', 'THUB', 'HOST'] },
+  { title: 'Win and pilot', text: 'Winners take prizes and recognition; the best solutions go on to a pilot with the host.', icon: Trophy, lead: 'HOST', actors: ['HOST', 'SOLVER'] },
+]
 
 export default async function HomePage() {
   const [actor, challenges, stats, heroes, companies] = await Promise.all([
@@ -231,59 +245,93 @@ export default async function HomePage() {
       </section>
 
       {/* ═══════════════════════════════ HOW ═══════════════════════════════ */}
-      <section id="how" className="relative scroll-mt-16 overflow-hidden bg-[#0a0a0a] text-white">
-        <div className="th-blob" style={{ width: 600, height: 600, right: '-15%', top: '10%', background: 'radial-gradient(circle, #f03430 0%, transparent 65%)', opacity: 0.6 }} />
-        <div className="relative mx-auto max-w-7xl px-4 py-20 sm:px-6">
-          <p className="eyebrow mb-2 text-[#ff9a5c]">How it works</p>
-          <h2 className="max-w-3xl text-3xl font-semibold tracking-tight sm:text-5xl">From a problem on a whiteboard to a pilot in the field.</h2>
-          <div className="mt-12 grid gap-6 lg:grid-cols-2">
-            {[
-              {
-                who: 'Hosts',
-                color: 'from-[#ff8a3d] to-[#ff6a3d]',
-                steps: [
-                  [Building2, 'Create your host profile', 'Corporate, government or university: who you are and who T-Hub should talk to.'],
-                  [FileText, 'File your problem statement', 'The problem, what success looks like, rewards, data you can share.'],
-                  [ClipboardCheck, 'T-Hub reviews and approves', 'A T-Hub SPOC shapes it with you. Nothing goes live without mutual agreement.'],
-                  [Megaphone, 'Your challenge goes live', 'Its own branded microsite and a call for applications, instantly.'],
-                  [Trophy, 'Meet your heroes', 'T-Hub screens, the jury evaluates, and you meet the teams that cracked it.'],
-                ],
-              },
-              {
-                who: 'Solvers',
-                color: 'from-[#f03430] to-[#ffb347]',
-                steps: [
-                  [Sparkles, 'Join in a minute', 'One profile — startup, student or professional — for every challenge.'],
-                  [Search, 'Pick a challenge', 'Real problems with prizes, mentoring and pilot opportunities.'],
-                  [Send, 'Apply with your idea', 'Tell us your approach. Solo or as a team.'],
-                  [Users, 'Get shortlisted and build', 'Work with the host’s experts and T-Hub mentors.'],
-                  [Medal, 'Win and pilot', 'Prizes, recognition and the chance to deploy it for real.'],
-                ],
-              },
-            ].map((lane) => (
-              <div key={lane.who} className="rounded-3xl bg-white/[0.05] p-7 ring-1 ring-white/10 backdrop-blur">
-                <span className={`inline-block rounded-full bg-gradient-to-r ${lane.color} px-3.5 py-1 text-[12px] font-semibold`}>{lane.who}</span>
-                <ol className="mt-6 space-y-5">
-                  {lane.steps.map(([Icon, t, d], i) => {
-                    const I = Icon as typeof Building2
-                    return (
-                      <li key={String(t)} className="flex gap-4">
-                        <span className={`grid size-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br ${lane.color} text-[13px] font-bold`}>
-                          <I className="size-[18px]" />
-                        </span>
-                        <div>
-                          <p className="text-[15.5px] font-semibold">
-                            <span className="mr-2 text-white/40 tabular-nums">0{i + 1}</span>
-                            {String(t)}
-                          </p>
-                          <p className="mt-0.5 text-[13.5px] text-white/60">{String(d)}</p>
-                        </div>
-                      </li>
-                    )
-                  })}
-                </ol>
-              </div>
+      <section id="how" className="relative scroll-mt-16 overflow-clip bg-[#0a0a0a] text-white">
+        <div className="th-blob" style={{ width: 620, height: 620, right: '-14%', top: '-8%', background: 'radial-gradient(circle, #f03430 0%, transparent 65%)', opacity: 0.55 }} />
+        <div className="th-blob" style={{ width: 520, height: 520, left: '-12%', bottom: '-30%', background: 'radial-gradient(circle, #ef4823 0%, transparent 62%)', opacity: 0.4, animationDelay: '-8s' }} />
+        <div className="grid-veil-light absolute inset-0 opacity-30" />
+
+        <div className="relative mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-24">
+          <div className="grid gap-6 lg:grid-cols-[1.15fr_1fr] lg:items-end">
+            <div>
+              <p className="eyebrow mb-2 text-[#ff9a5c]">How it works</p>
+              <h2 className="text-3xl leading-[1.05] font-semibold tracking-tight sm:text-5xl">
+                Problem to pilot,{' '}
+                <span className="th-sheen bg-clip-text text-transparent" style={{ backgroundImage: 'linear-gradient(90deg, #ffb347, #ef4823, #f03430, #ffb347)' }}>
+                  in six steps.
+                </span>
+              </h2>
+            </div>
+            <p className="max-w-xl text-[15.5px] leading-relaxed text-white/65">
+              Three partners, one platform. Hosts bring a problem that matters, T-Hub runs everything in between, and India’s
+              builders bring the ideas that solve it.
+            </p>
+          </div>
+
+          {/* who is who */}
+          <div className="mt-9 flex flex-wrap gap-2.5">
+            {(Object.keys(HOW_ACTORS) as HowActor[]).map((k) => {
+              const A = HOW_ACTORS[k]
+              return (
+                <span key={k} className="inline-flex items-center gap-2 rounded-full bg-white/[0.06] py-1.5 pr-4 pl-1.5 text-[13px] ring-1 ring-white/10">
+                  <span className="grid size-6 place-items-center rounded-full" style={{ background: A.color }}>
+                    <A.icon className="size-3.5 text-white" />
+                  </span>
+                  <span className="font-semibold text-white">{A.label}</span>
+                  <span className="hidden text-white/50 sm:inline">{A.who}</span>
+                </span>
+              )
+            })}
+          </div>
+
+          {/* the journey */}
+          <ol className="relative mt-12 grid gap-5 lg:grid-cols-6 lg:gap-4">
+            <span
+              aria-hidden
+              className="absolute top-2 bottom-2 left-[21px] w-0.5 lg:hidden"
+              style={{ background: 'linear-gradient(180deg, #ef4823, #f03430 50%, #ffb347)' }}
+            />
+            <span
+              aria-hidden
+              className="absolute top-[21px] right-[8%] left-[8%] hidden h-0.5 lg:block"
+              style={{ background: 'linear-gradient(90deg, #ef4823, #f03430 50%, #ffb347)' }}
+            />
+            {HOW_STEPS.map((step, i) => (
+              <li key={step.title} className="group relative flex gap-4 lg:flex-col lg:gap-5">
+                <span
+                  className="relative z-10 grid size-11 shrink-0 place-items-center rounded-full shadow-[0_10px_30px_-10px_#f03430] ring-4 ring-[#0a0a0a] transition-transform duration-300 group-hover:scale-110 lg:mx-auto"
+                  style={{ background: `linear-gradient(135deg, ${HOW_ACTORS[step.lead].color}, #ffb347)` }}
+                >
+                  <step.icon className="size-5 text-white" />
+                </span>
+                <div className="flex-1 rounded-2xl bg-white/[0.05] p-5 ring-1 ring-white/10 backdrop-blur transition-all duration-300 group-hover:-translate-y-1 group-hover:bg-white/[0.09] group-hover:ring-white/25">
+                  <p className="text-[11px] font-semibold tracking-[0.18em] text-white/40 uppercase tabular-nums">Step {String(i + 1).padStart(2, '0')}</p>
+                  <h3 className="mt-1 text-[17px] leading-snug font-semibold">{step.title}</h3>
+                  <p className="mt-1.5 text-[13.5px] leading-relaxed text-white/60">{step.text}</p>
+                  <div className="mt-4 flex flex-wrap gap-1.5">
+                    {step.actors.map((a) => (
+                      <span key={a} className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.07] px-2 py-0.5 text-[11px] font-medium text-white/75">
+                        <span className="size-1.5 rounded-full" style={{ background: HOW_ACTORS[a].color }} />
+                        {HOW_ACTORS[a].label}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </li>
             ))}
+          </ol>
+
+          <div className="mt-12 flex flex-col gap-4 rounded-3xl bg-white/[0.04] p-5 ring-1 ring-white/10 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+            <p className="text-[15px] text-white/75">
+              <span className="font-semibold text-white">Ready when you are.</span> Hosts file a problem in minutes; solvers join in one.
+            </p>
+            <div className="flex flex-wrap gap-2.5">
+              <Link href={actor ? '/corporate/challenges/new' : '/join?as=company'} className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-[14px] font-semibold text-[#111] transition-transform hover:-translate-y-0.5">
+                <Building2 className="size-4" /> Post a challenge
+              </Link>
+              <Link href={actor ? '/explore' : '/join?as=solver'} className="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-[14px] font-semibold text-white ring-1 ring-white/30 transition-colors hover:bg-white/10">
+                <Rocket className="size-4" /> Find a challenge
+              </Link>
+            </div>
           </div>
         </div>
       </section>

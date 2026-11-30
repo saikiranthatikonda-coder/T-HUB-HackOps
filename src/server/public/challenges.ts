@@ -1,6 +1,7 @@
 import 'server-only'
 import { db } from '@/server/db'
 import { HOST_KINDS } from '@/lib/constants/host'
+import { thumbTheme, thumbVariant, type ThumbTheme } from '@/components/marketing/ChallengeThumb'
 
 export type PublicState = 'OPEN' | 'CLOSING' | 'UPCOMING' | 'IN_PROGRESS' | 'CLOSED'
 
@@ -27,6 +28,9 @@ export interface PublicChallenge {
   primary: string
   accent: string
   pilot: boolean
+  cover: string | null
+  theme: ThumbTheme
+  variant: 0 | 1
 }
 
 const hex = (v: string | null, f: string) => (v && /^#[0-9a-fA-F]{6}$/.test(v) ? v : f)
@@ -55,7 +59,7 @@ export async function listPublicChallenges(): Promise<PublicChallenge[]> {
     select: {
       slug: true, name: true, tagline: true, subtitle: true, status: true, applicationStartAt: true,
       applicationEndAt: true, prizePoolMinor: true, brandPrimary: true, brandAccent: true, pilotOpportunity: true,
-      industry: true, logoUrl: true,
+      industry: true, logoUrl: true, coverUrl: true, theme: true,
       organization: { select: { name: true, logoUrl: true, industry: true } },
       _count: { select: { challenges: true } },
     },
@@ -80,6 +84,9 @@ export async function listPublicChallenges(): Promise<PublicChallenge[]> {
         primary: hex(p.brandPrimary, '#f03430'),
         accent: hex(p.brandAccent, '#ef4823'),
         pilot: p.pilotOpportunity,
+        cover: p.coverUrl,
+        theme: thumbTheme(p.name, p.industry, p.organization.industry, p.theme),
+        variant: thumbVariant(p.slug),
       }
     })
     .sort((a, b) => order[a.state] - order[b.state] || (a.closesAt?.getTime() ?? Infinity) - (b.closesAt?.getTime() ?? Infinity))
