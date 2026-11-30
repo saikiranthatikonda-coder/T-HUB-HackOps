@@ -3,7 +3,7 @@ import { Wordmark } from '@/components/brand/Logo'
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="console-scope relative min-h-dvh bg-ink-950">
+    <div className="console-scope relative min-h-dvh overflow-x-clip bg-ink-950">
       <div className="grid-veil absolute inset-0" />
       <div
         className="absolute -top-56 left-1/2 size-[42rem] -translate-x-1/2 rounded-full opacity-[0.14] blur-3xl"

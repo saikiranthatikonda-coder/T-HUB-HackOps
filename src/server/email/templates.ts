@@ -585,6 +585,8 @@ export interface AccountEmailInput {
   /** e.g. "Government" for a host, "Startup" for a solver, the role label for INVITED. */
   accountType: string
   organisation?: string | null
+  /** INVITED only: the one-time "set your password" link. */
+  setupUrl?: string | null
 }
 
 /**
@@ -621,15 +623,25 @@ export function renderAccountCreated(input: AccountEmailInput): RenderedEmail {
       ],
       cta: { label: 'Explore challenges', url: link('/explore') },
     },
-    INVITED: {
-      lead: `The T-Hub team has created an account for you on T-Hub Innovation Challenges as <strong>${esc(input.accountType)}</strong>.`,
-      steps: [
-        'Your T-Hub contact will share your sign-in details',
-        'Sign in and change your password straight away',
-        'Your dashboard shows everything assigned to you',
-      ],
-      cta: { label: 'Sign in', url: link('/login') },
-    },
+    INVITED: input.setupUrl
+      ? {
+          lead: `The T-Hub team has created an account for you on T-Hub Innovation Challenges as <strong>${esc(input.accountType)}</strong>. Set your password to get started.`,
+          steps: [
+            'Use the button below to choose your password — the link works once and expires in 7 days',
+            `After that, sign in any time at ${esc(link('/login'))}`,
+            'Your dashboard shows everything assigned to you',
+          ],
+          cta: { label: 'Set your password', url: input.setupUrl },
+        }
+      : {
+          lead: `The T-Hub team has created an account for you on T-Hub Innovation Challenges as <strong>${esc(input.accountType)}</strong>.`,
+          steps: [
+            'Your T-Hub contact will share your sign-in details',
+            'Sign in and change your password straight away',
+            'Your dashboard shows everything assigned to you',
+          ],
+          cta: { label: 'Sign in', url: link('/login') },
+        },
   }
   const a = byAudience[input.audience]
 

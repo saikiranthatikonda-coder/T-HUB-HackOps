@@ -14,7 +14,7 @@ import {
   APPLICATION_STATUS_TONES,
   type ApplicationStatus,
 } from '@/lib/constants/domain'
-import { PasswordForm, ProfileForm, RolesPanel, StatusForm } from '../../AccountForms'
+import { PasswordForm, ProfileForm, RolesPanel, SignInLinkForm, StatusForm } from '../../AccountForms'
 
 export const metadata: Metadata = { title: 'Manage account' }
 export const dynamic = 'force-dynamic'
@@ -88,7 +88,7 @@ export default async function ManageAccountPage({
           Account created.{' '}
           {hasUsablePassword(user.passwordHash)
             ? 'They can sign in now with the password you set.'
-            : 'It is invited with no password — set one below when they need to sign in.'}
+            : 'A welcome email with a set-password link has been sent to them. You can resend it below.'}
         </p>
       )}
 
@@ -146,6 +146,9 @@ export default async function ManageAccountPage({
                 <StatusForm userId={user.id} status={user.status} />
                 <div className="border-t border-ink-700 pt-4">
                   <PasswordForm userId={user.id} />
+                </div>
+                <div className="border-t border-ink-700 pt-4">
+                  <SignInLinkForm userId={user.id} email={user.email} hasPassword={hasUsablePassword(user.passwordHash)} />
                 </div>
               </PanelBody>
             </Panel>

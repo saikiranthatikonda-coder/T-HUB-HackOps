@@ -9,6 +9,7 @@ import { AuthorizationError, isSuper, requirePermission } from '@/server/rbac/gu
 import { audit } from '@/server/audit/log'
 import { formText } from '@/lib/utils'
 import { findOrCreateApplicant, grantRoleOnce } from '@/server/users/accounts'
+import { sendAccountCreatedEmail } from '@/server/email/account'
 import { TEAM_STATUSES } from '@/lib/constants/domain'
 
 /**
@@ -56,10 +57,13 @@ async function resolvePerson(userId: string, email: string, name: string) {
   const clean = email.trim().toLowerCase()
   if (!clean) throw new Error('Pick a person or type their email.')
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(clean)) throw new Error(`“${email}” is not a valid email.`)
-  const { userId: id } = await db.$transaction((tx) =>
+  const { userId: id, created } = await db.$transaction((tx) =>
     findOrCreateApplicant(tx, { email: clean, name: name.trim() || clean.split('@')[0] }),
   )
   const u = await db.user.findUniqueOrThrow({ where: { id }, select: { id: true, name: true } })
+  if (created) {
+    sendAccountCreatedEmail({ userId: u.id, email: clean, name: u.name, audience: 'INVITED', accountType: 'Participant' })
+  }
   return u
 }
 

@@ -17,7 +17,7 @@ import {
 } from '@/server/users/accounts'
 import { CORPORATE_ROLES, PARTICIPANT_ROLES, ROLES, ROLE_LABELS, type Role } from '@/lib/constants/roles'
 import { APPLICANT_CATEGORIES, APPLICATION_STATUSES } from '@/lib/constants/domain'
-import { sendAccountCreatedEmail } from '@/server/email/account'
+import { sendAccountCreatedEmail, sendSignInLinkNow } from '@/server/email/account'
 
 export interface UserState {
   error?: string
@@ -430,6 +430,49 @@ export async function revokeRoleAction(_prev: UserState, formData: FormData): Pr
     revalidatePath(`/participants/${grant.userId}/manage`)
     revalidatePath('/admin/users')
     return { success: `${ROLE_LABELS[role] ?? role} removed from ${grant.user.name}.` }
+  } catch (e) {
+    return fail(e)
+  }
+}
+
+/**
+ * Email someone a fresh one-time "set your password" link — for an invited account that
+ * never got (or lost) its welcome mail, or anyone who needs to reset their password.
+ */
+export async function sendSignInLinkAction(_prev: UserState, formData: FormData): Promise<UserState> {
+  try {
+    const actor = await requireActor()
+    const userId = String(formData.get('userId') ?? '')
+    const user = await db.user.findUnique({
+      where: { id: userId },
+      select: { id: true, name: true, email: true, organisation: true, status: true, roles: { select: { role: true } } },
+    })
+    if (!user) return { error: 'User not found.' }
+    if (user.id === actor.id) return { error: 'Use your own profile to change your password.' }
+    if (user.status === 'SUSPENDED') return { error: 'This account is suspended. Reactivate it before sending a sign-in link.' }
+    assertCanManageAccount(actor, user.roles.map((r) => r.role), 'account')
+
+    const role = user.roles[0]?.role as Role | undefined
+    const result = await sendSignInLinkNow({
+      userId: user.id,
+      email: user.email,
+      name: user.name,
+      audience: 'INVITED',
+      accountType: role ? ROLE_LABELS[role] : 'Member',
+      organisation: user.organisation,
+      createdById: actor.id,
+    })
+    await audit(actor, {
+      action: 'user.signin_link_sent',
+      objectType: 'User',
+      objectId: user.id,
+      summary: `Emailed a set-password link to ${user.name} <${user.email}> (${result.ok ? 'sent' : result.error === 'NO_TRANSPORT' ? 'not sent: email not configured' : 'failed'})`,
+    })
+    if (result.ok) return { success: `Sign-in link emailed to ${user.email}. It works once and expires in 7 days.` }
+    if (result.error === 'NO_TRANSPORT') {
+      return { error: 'Email is not configured on this server (SMTP settings), so nothing was sent.' }
+    }
+    return { error: `The mail server did not accept it: ${result.error}` }
   } catch (e) {
     return fail(e)
   }

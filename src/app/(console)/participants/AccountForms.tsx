@@ -1,11 +1,12 @@
 'use client'
 
 import { useActionState, useState } from 'react'
-import { KeyRound, Save, ShieldPlus, UserPlus, X } from 'lucide-react'
+import { KeyRound, Mail, Save, ShieldPlus, UserPlus, X } from 'lucide-react'
 import {
   createUserAction,
   grantRoleAction,
   revokeRoleAction,
+  sendSignInLinkAction,
   setPasswordAction,
   setUserStatusAction,
   updateProfileAction,
@@ -421,5 +422,26 @@ export function RolesPanel({
         </form>
       )}
     </div>
+  )
+}
+
+/** Emails a one-time "set your password" link to the account. */
+export function SignInLinkForm({ userId, email, hasPassword }: { userId: string; email: string; hasPassword: boolean }) {
+  const [state, action] = useActionState(sendSignInLinkAction, initial)
+  return (
+    <form action={action} className="space-y-2.5">
+      <input type="hidden" name="userId" value={userId} />
+      <p className="text-[12.5px] leading-relaxed text-ink-400">
+        {hasPassword
+          ? `Email ${email} a link to choose a new password. Their current password stops working once they use it.`
+          : `This account has no password yet. Email ${email} a link to set one and sign in.`}
+      </p>
+      <FormMessage message={state.error} tone="error" />
+      <FormMessage message={state.success} tone="success" />
+      <SubmitButton variant="secondary" size="sm" pendingLabel="Sending…">
+        <Mail className="size-3.5" />
+        Send sign-in link
+      </SubmitButton>
+    </form>
   )
 }

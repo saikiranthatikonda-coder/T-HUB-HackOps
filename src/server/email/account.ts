@@ -3,6 +3,7 @@ import { after } from 'next/server'
 import { db } from '@/server/db'
 import { sendEmail } from './transport'
 import { baseUrl } from './send'
+import { setupToken } from '@/server/auth/setup-link'
 import { renderAccountCreated, type AccountAudience, type BrandTokens } from './templates'
 
 /** Platform-level brand: these mails are from T-Hub, not from one program. */
@@ -29,9 +30,16 @@ export interface AccountCreatedInput {
   createdById?: string | null
 }
 
-async function deliver(input: AccountCreatedInput): Promise<void> {
+async function deliver(input: AccountCreatedInput): Promise<{ ok: boolean; mode: string; error?: string }> {
   const brand = platformBrand()
-  const rendered = renderAccountCreated({ brand, ...input })
+  // An admin-created account gets a one-time link to choose its own password. Built at
+  // send time from the CURRENT hash, so it dies the moment any password is set.
+  let setupUrl: string | null = null
+  if (input.audience === 'INVITED') {
+    const user = await db.user.findUnique({ where: { id: input.userId }, select: { id: true, passwordHash: true } })
+    if (user) setupUrl = `${brand.baseUrl}/set-password?token=${encodeURIComponent(setupToken(user))}`
+  }
+  const rendered = renderAccountCreated({ brand, ...input, setupUrl })
   const result = await sendEmail({
     to: input.email,
     toName: input.name,
@@ -57,6 +65,7 @@ async function deliver(input: AccountCreatedInput): Promise<void> {
       createdById: input.createdById ?? null,
     },
   })
+  return result
 }
 
 /**
@@ -75,4 +84,12 @@ export function sendAccountCreatedEmail(input: AccountCreatedInput): void {
   } catch {
     void job()
   }
+}
+
+/**
+ * Re-send the welcome / set-password mail now (the admin's "Send sign-in link" button).
+ * Awaited, unlike the signup path, so the admin sees whether it actually went.
+ */
+export async function sendSignInLinkNow(input: AccountCreatedInput): Promise<{ ok: boolean; mode: string; error?: string }> {
+  return deliver({ ...input, audience: 'INVITED' })
 }

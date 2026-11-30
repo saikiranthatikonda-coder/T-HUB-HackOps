@@ -9,6 +9,7 @@ import { AuthorizationError, isSuper, requirePermission } from '@/server/rbac/gu
 import { audit } from '@/server/audit/log'
 import { formText } from '@/lib/utils'
 import { findOrCreateApplicant } from '@/server/users/accounts'
+import { sendAccountCreatedEmail } from '@/server/email/account'
 import { answerKey } from '@/server/applications/sheet'
 import {
   APPLICANT_CATEGORIES,
@@ -150,6 +151,18 @@ export async function createApplicationAction(_prev: ManageState, formData: Form
       summary: `Added ${name} <${input.email}> to ${program.name} as ${input.status}${outcome.created ? ' (new account)' : ''}`,
       newValue: { status: input.status, email: input.email },
     })
+
+    if (outcome.created) {
+      sendAccountCreatedEmail({
+        userId: outcome.userId,
+        email: input.email,
+        name,
+        audience: 'INVITED',
+        accountType: `Participant — ${program.name}`,
+        organisation: input.organisation || null,
+        createdById: actor.id,
+      })
+    }
 
     revalidatePath('/applications')
     revalidatePath('/participants')
