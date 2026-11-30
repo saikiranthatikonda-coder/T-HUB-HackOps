@@ -92,7 +92,7 @@ describe('email templates', () => {
 
     assert.ok(!r.html.includes(injection), 'the raw value must not reach the document at all')
     assert.ok(!r.html.includes('visibility:hidden'), 'no fragment of it should survive either')
-    assert.ok(r.html.includes('#5a3ce6'), 'the default brand colour should be used instead')
+    assert.ok(r.html.includes('#f03430'), 'the default brand colour should be used instead')
   })
 
   test('every message names a real reply address rather than a no-reply', () => {
